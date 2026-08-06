@@ -1,58 +1,29 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   ArrowLeft,
   Users,
-  UserPlus,
   Trash2,
   LogOut,
   IdCard,
   ScrollText,
-  Landmark,
   Receipt,
   ShieldCheck,
-  CircleAlert,
   KeyRound,
-  Check,
-  Star,
-  FileText,
-  CalendarClock,
-  BookOpen,
-  Banknote,
-  Wallet,
-  Zap,
-  LayoutGrid,
-  ChartColumn,
-  type LucideIcon,
 } from 'lucide-react'
-import { useLang } from '@/lib/i18n'
+import { CATALOGUE, bandCount } from '@/lib/catalogue'
+import { CATEGORY_ICON } from '@/lib/category-meta'
+import { useLang, catName } from '@/lib/i18n'
 import { LOGIN_AGE, ageFromDob, needsOwnLogin, useSession, type FamilyMember } from '@/lib/session'
 import { SiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/site-footer'
 import { DashboardShell } from '@/components/dashboard-shell'
 
-const RELATION_KEYS = ['fsc.rel.spouse', 'fsc.rel.son', 'fsc.rel.daughter', 'fsc.rel.father', 'fsc.rel.mother', 'fsc.rel.other']
-
 /**
- * The console's services, listed under "All Services" in the sidebar.
- * `targetId` marks the ones this profile already holds data for, so they jump
- * straight to that record; the rest open the catalogue so the citizen can apply.
+ * Where a live service hands off. Give a life stage its own deep link here once
+ * one is known; until then they all open the portal home.
  */
-const SERVICES: { key: string; labelKey: string; icon: LucideIcon; targetId?: string }[] = [
-  { key: 'favourites', labelKey: 'dash.tile.favourites', icon: Star },
-  { key: 'applications', labelKey: 'dash.tile.applications', icon: FileText, targetId: 'sec-applications' },
-  { key: 'bookings', labelKey: 'dash.tile.bookings', icon: CalendarClock },
-  { key: 'certificates', labelKey: 'dash.tile.certificates', icon: ScrollText, targetId: 'sec-certificates' },
-  { key: 'family', labelKey: 'dash.tile.family', icon: Users, targetId: 'sec-family' },
-  { key: 'land', labelKey: 'dash.tile.land', icon: Landmark, targetId: 'sec-land' },
-  { key: 'education', labelKey: 'dash.tile.education', icon: BookOpen },
-  { key: 'fee', labelKey: 'dash.tile.fee', icon: Banknote },
-  { key: 'wallet', labelKey: 'dash.tile.wallet', icon: Wallet },
-  { key: 'utility', labelKey: 'dash.tile.utility', icon: Zap },
-  { key: 'receipts', labelKey: 'dash.tile.receipts', icon: Receipt },
-  { key: 'reports', labelKey: 'dash.tile.reports', icon: ChartColumn },
-  { key: 'others', labelKey: 'dash.tile.others', icon: LayoutGrid },
-]
+const OLD_MEESEVA_URL = 'https://ts.meeseva.telangana.gov.in/meeseva/home.htm'
 
 function scrollTo(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -111,11 +82,25 @@ function Row({ label, value, tag }: { label: string; value: string; tag?: string
 
 export function ProfilePage() {
   const { t, lang } = useLang()
-  const { user, family, logout, addFamilyMember, removeFamilyMember } = useSession()
+  const { user, family, logout, removeFamilyMember } = useSession()
   const navigate = useNavigate()
-  const [adding, setAdding] = useState(false)
 
-  const services = useMemo(() => SERVICES.map((s) => ({ ...s, label: t(s.labelKey) })), [t])
+  /* One entry per life stage, live-ness taken straight from the catalogue, so
+     the sidebar tracks the confirmed live list without a second hand-kept map. */
+  const services = useMemo(
+    () =>
+      CATALOGUE.map((c) => {
+        const liveCount = bandCount(c, 'available')
+        return {
+          key: c.id,
+          label: catName(lang, c.id, c.name),
+          icon: CATEGORY_ICON[c.id],
+          liveCount,
+          href: liveCount > 0 ? OLD_MEESEVA_URL : undefined,
+        }
+      }),
+    [lang],
+  )
 
   useEffect(() => {
     const prev = document.title
@@ -205,11 +190,6 @@ export function ProfilePage() {
             ))}
           </Section>
 
-          <Section id="sec-land" icon={<Landmark className="h-4.5 w-4.5" />} title={t('profile.section.land')}>
-            <Row label={t('consent.done.patta')} value={t('consent.done.pattaV')} tag={t('consent.tag.linked')} />
-            <Row label={t('consent.item3.s')} value="PTIN 1024 8837 21" tag={t('consent.tag.linked')} />
-          </Section>
-
           <Section
             id="sec-applications"
             icon={<Receipt className="h-4.5 w-4.5" />}
@@ -223,25 +203,8 @@ export function ProfilePage() {
 
         {/* FSC, family members */}
         <div className="mt-6">
-          <Section
-            id="sec-family"
-            icon={<Users className="h-4.5 w-4.5" />}
-            title={t('profile.section.family')}
-            action={
-              !adding && (
-                <button
-                  type="button"
-                  onClick={() => setAdding(true)}
-                  className="inline-flex items-center gap-2 rounded-md bg-orange px-4 py-2 text-[13px] font-semibold text-orange-foreground transition-colors hover:bg-[#d85f22]"
-                >
-                  <UserPlus className="h-4 w-4" /> {t('fsc.add')}
-                </button>
-              )
-            }
-          >
-            {adding && <AddFamilyForm onCancel={() => setAdding(false)} onSave={addFamilyMember} />}
-
-            {family.length === 0 && !adding ? (
+          <Section id="sec-family" icon={<Users className="h-4.5 w-4.5" />} title={t('profile.section.family')}>
+            {family.length === 0 ? (
               <p className="px-5 py-8 text-center text-sm text-muted-foreground">{t('profile.empty.family')}</p>
             ) : (
               family.map((m) => <FamilyRow key={m.id} member={m} onRemove={() => removeFamilyMember(m.id)} />)
@@ -300,139 +263,6 @@ function FamilyRow({ member, onRemove }: { member: FamilyMember; onRemove: () =>
           className="text-muted-foreground transition-colors hover:text-destructive"
         >
           <Trash2 className="h-4.5 w-4.5" />
-        </button>
-      </div>
-    </div>
-  )
-}
-
-function AddFamilyForm({
-  onCancel,
-  onSave,
-}: {
-  onCancel: () => void
-  onSave: (m: Omit<FamilyMember, 'id'>) => void
-}) {
-  const { t } = useLang()
-  const [name, setName] = useState('')
-  const [relation, setRelation] = useState(RELATION_KEYS[0])
-  const [dob, setDob] = useState('')
-  const [aadhaar, setAadhaar] = useState('')
-  const [error, setError] = useState('')
-
-  // live preview of the rule as soon as a date is entered
-  const age = dob ? ageFromDob(dob) : null
-  const ownLogin = dob ? needsOwnLogin(dob) : false
-
-  function submit() {
-    if (!name.trim() || !dob) {
-      setError(t('fsc.err'))
-      return
-    }
-    if (new Date(dob) > new Date()) {
-      setError(t('fsc.errFuture'))
-      return
-    }
-    onSave({
-      name: name.trim(),
-      relation,
-      dob,
-      aadhaar: aadhaar.trim() || undefined,
-    })
-    onCancel()
-  }
-
-  return (
-    <div className="border-b border-border bg-muted/50 px-5 py-5">
-      <h3 className="mb-4 text-sm font-bold text-navy">{t('fsc.addTitle')}</h3>
-
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <label className="block">
-          <span className="mb-1.5 block text-[12.5px] font-semibold text-muted-foreground">{t('fsc.name')}</span>
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder={t('fsc.namePh')}
-            className="w-full rounded-lg border-[1.5px] border-border bg-card px-4 py-3 text-[15px] text-ink outline-none transition-all placeholder:text-muted-foreground/70 focus:border-brand focus:shadow-[0_0_0_3px_var(--brand-soft)]"
-          />
-        </label>
-
-        <label className="block">
-          <span className="mb-1.5 block text-[12.5px] font-semibold text-muted-foreground">{t('fsc.relation')}</span>
-          <select
-            value={relation}
-            onChange={(e) => setRelation(e.target.value)}
-            className="w-full rounded-lg border-[1.5px] border-border bg-card px-4 py-3 text-[15px] text-ink outline-none transition-all focus:border-brand focus:shadow-[0_0_0_3px_var(--brand-soft)]"
-          >
-            {RELATION_KEYS.map((k) => (
-              <option key={k} value={k}>
-                {t(k)}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <label className="block">
-          <span className="mb-1.5 block text-[12.5px] font-semibold text-muted-foreground">{t('fsc.dob')}</span>
-          <input
-            type="date"
-            value={dob}
-            onChange={(e) => setDob(e.target.value)}
-            max={new Date().toISOString().slice(0, 10)}
-            className="w-full rounded-lg border-[1.5px] border-border bg-card px-4 py-3 text-[15px] text-ink outline-none transition-all focus:border-brand focus:shadow-[0_0_0_3px_var(--brand-soft)]"
-          />
-        </label>
-
-        <label className="block">
-          <span className="mb-1.5 block text-[12.5px] font-semibold text-muted-foreground">{t('fsc.aadhaar')}</span>
-          <input
-            value={aadhaar}
-            onChange={(e) => setAadhaar(e.target.value)}
-            placeholder={t('fsc.aadhaarPh')}
-            inputMode="numeric"
-            className="w-full rounded-lg border-[1.5px] border-border bg-card px-4 py-3 text-[15px] text-ink outline-none transition-all placeholder:text-muted-foreground/70 focus:border-brand focus:shadow-[0_0_0_3px_var(--brand-soft)]"
-          />
-        </label>
-      </div>
-
-      {/* the 5-year rule, resolved live from the date entered */}
-      {age !== null && (
-        <div
-          className={`mt-4 flex gap-2.5 rounded-lg px-4 py-3 text-[12.5px] leading-relaxed ${
-            ownLogin
-              ? 'bg-status-available-soft text-status-available'
-              : 'bg-status-partial-soft text-status-partial'
-          }`}
-        >
-          {ownLogin ? (
-            <KeyRound className="mt-px h-4 w-4 shrink-0" />
-          ) : (
-            <Users className="mt-px h-4 w-4 shrink-0" />
-          )}
-          <span>{ownLogin ? t('fsc.ownLoginNote', { n: LOGIN_AGE }) : t('fsc.linkedNote', { n: LOGIN_AGE })}</span>
-        </div>
-      )}
-
-      {error && (
-        <p role="alert" className="mt-3 flex items-center gap-1.5 text-[12.5px] font-medium text-destructive">
-          <CircleAlert className="h-4 w-4 shrink-0" /> {error}
-        </p>
-      )}
-
-      <div className="mt-4 flex flex-wrap gap-2.5">
-        <button
-          type="button"
-          onClick={submit}
-          className="inline-flex items-center gap-2 rounded-md bg-orange px-5 py-2.5 text-[13px] font-semibold text-orange-foreground transition-colors hover:bg-[#d85f22]"
-        >
-          <Check className="h-4 w-4" strokeWidth={2.5} /> {t('fsc.save')}
-        </button>
-        <button
-          type="button"
-          onClick={onCancel}
-          className="rounded-md border-[1.5px] border-border px-5 py-2.5 text-[13px] font-semibold text-ink transition-colors hover:border-brand hover:text-brand"
-        >
-          {t('fsc.cancel')}
         </button>
       </div>
     </div>

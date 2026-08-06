@@ -37,23 +37,6 @@ export const CATEGORY_ICON: Record<string, LucideIcon> = {
   O: Feather,
 }
 
-/**
- * Photograph for a life stage, shown in place of the lucide icon.
- *
- * Filenames match the category names in the catalogue. Keep the `&` literal:
- * encoding it as %26 makes the dev server miss the file and quietly serve the
- * SPA fallback instead. A stage with no entry here, or whose file is missing,
- * keeps its icon (see CategoryGlyph).
- */
-export const CATEGORY_PHOTO: Record<string, string> = {
-  A: '/images/Birth & early childhood.webp',
-  B: '/images/Education & learning.webp',
-  C: '/images/Employment & livelihood.webp',
-  F: '/images/Land & revenue records.webp',
-  H: '/images/Health & wellness.webp',
-  K: '/images/Welfare & social security.webp',
-}
-
 /** Featured categories shown in the overlapping quick-access row. */
 export const FEATURED: string[] = ['A', 'B', 'C', 'H', 'F', 'K']
 
@@ -85,30 +68,19 @@ export const BANDS: BandMeta[] = [
     chipClass: 'bg-status-available-soft text-status-available',
   },
   {
-    band: 'partial',
-    title: 'Partially available',
-    sub: 'Exists on a linked state portal, not yet a seamless MeeSeva service.',
-    dotClass: 'bg-status-partial',
-    chipClass: 'bg-status-partial-soft text-status-partial',
-  },
-  {
-    band: 'new',
-    title: 'New service proposed',
-    sub: 'The gap items, no MeeSeva service today. The real opportunity.',
+    band: 'soon',
+    title: 'Coming soon',
+    sub: 'Mapped and planned, not yet open for applications.',
     dotClass: 'bg-status-new',
     chipClass: 'bg-status-new-soft text-status-new',
   },
-  {
-    band: 'central',
-    title: 'Central Government service',
-    sub: 'Delivered by Govt. of India, shown for a complete life picture.',
-    dotClass: 'bg-status-central',
-    chipClass: 'bg-status-central-soft text-status-central',
-  },
 ]
 
+/* Every rendered item is "available" or "soon"; the other keys only exist to
+   satisfy the wider Band union that the raw catalogue data still declares. */
 export const CHIP_CLASS: Record<Band, string> = {
   available: 'bg-status-available-soft text-status-available',
+  soon: 'bg-status-new-soft text-status-new',
   partial: 'bg-status-partial-soft text-status-partial',
   new: 'bg-status-new-soft text-status-new',
   central: 'bg-status-central-soft text-status-central',

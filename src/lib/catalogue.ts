@@ -1,5 +1,8 @@
 // Auto-extracted MeeSeva life-services catalogue (322 services across 15 life stages)
-export type Band = "available" | "partial" | "new" | "central"
+/* "partial" | "new" | "central" remain in the union because the extracted data
+   below still carries them; the normalisation pass at the foot of this file
+   collapses every item to "available" or "soon" before anything renders. */
+export type Band = "available" | "partial" | "new" | "central" | "soon"
 
 export type Service = {
   sl: string
@@ -3040,14 +3043,62 @@ export const CATALOGUE: Category[] = [
   }
 ]
 
+/**
+ * Serial numbers of the services the department has confirmed are actually
+ * live. `sl` runs 1..322 across the whole catalogue, so it is unique and stable
+ * to key on, unlike the display text.
+ *
+ * Everything not listed here is shown as coming soon, whatever the extracted
+ * source data said, so this set is the single place to update as services go
+ * live.
+ */
+export const LIVE_SL: ReadonlySet<string> = new Set([
+  '2', // Child name inclusion in birth register
+  '3', // Correction in birth record
+  '4', // Non-availability certificate (birth)
+  '14', // EBC / income certificate for scholarship
+  '15', // Community / caste certificate for education
+  '18', // Duplicate marks memo (SSC / Intermediate)
+  '41', // Firm registration / alteration / constitution change
+  '42', // Society registration
+  '44', // Explosives / petroleum / cinema hall licences
+  '63', // Marriage registration (Hindu / civil)
+  '66', // No earning member certificate
+  '93', // Property tax billing / payment
+  '220', // Ration card, new (Food Security Card)
+  '224', // Community / caste certificate
+  '225', // Income certificate (incl. fee reimbursement)
+  '226', // Residence / domicile certificate
+  '250', // National Family Benefit Scheme (NFBS)
+  '278', // Temple seva ticket booking
+  '311', // Correction in death record
+  '312', // Non-availability certificate (death)
+  '313', // Family Members Certificate (FAMC) for succession
+])
+
+/* Collapse the extracted four-way status into the two states the portal now
+   shows. Done once at module load so every view agrees. */
+for (const category of CATALOGUE) {
+  for (const item of category.items) {
+    const live = LIVE_SL.has(item.sl)
+    item.band = live ? 'available' : 'soon'
+    item.status = live ? 'Live on MeeSeva' : 'Coming soon'
+  }
+}
+
+const allItems = CATALOGUE.flatMap((c) => c.items)
+
 export const STATS = {
-  "total": 322,
-  "avail": 91,
-  "partial": 10,
-  "new": 198,
-  "central": 23
+  total: allItems.length,
+  avail: allItems.filter((i) => i.band === 'available').length,
+  soon: allItems.filter((i) => i.band === 'soon').length,
 }
 
 export function bandCount(c: Category, b: Band) {
   return c.items.filter((i) => i.band === b).length
+}
+
+/** A service the citizen can actually apply for today. */
+export function isLive(i: Service) {
+  return i.band === 'available'
 }

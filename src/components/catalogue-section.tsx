@@ -133,7 +133,7 @@ export const CatalogueSection = forwardRef<
                         {t('cat.live', { n: bandCount(c, 'available') })}
                       </span>
                       <span className="rounded-full bg-status-new-soft px-2.5 py-1 text-[11.5px] font-semibold text-status-new">
-                        {t('cat.proposed', { n: bandCount(c, 'new') })}
+                        {t('cat.proposed', { n: bandCount(c, 'soon') })}
                       </span>
                     </div>
                   </button>

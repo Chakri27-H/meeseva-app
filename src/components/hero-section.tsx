@@ -1,8 +1,7 @@
 import { Search } from 'lucide-react'
-import { CATALOGUE, STATS, bandCount } from '@/lib/catalogue'
+import { CATALOGUE, STATS } from '@/lib/catalogue'
 import { CATEGORY_ICON, FEATURED } from '@/lib/category-meta'
 import { useLang } from '@/lib/i18n'
-import { CategoryGlyph } from './category-glyph'
 import { Reveal } from './reveal'
 
 export function HeroSection({
@@ -49,37 +48,9 @@ export function HeroSection({
         </div>
 
         {/* main content */}
-        <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-center px-5 pb-12 pt-44 sm:px-8 sm:pt-48">
-          {/* ticker-style category chips */}
-          <Reveal>
-            <div className="flex flex-wrap items-center gap-2.5">
-              {FEATURED.slice(0, 3).map((id) => {
-                const cat = CATALOGUE.find((c) => c.id === id)
-                if (!cat) return null
-                const Icon = CATEGORY_ICON[id]
-                const live = bandCount(cat, 'available')
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => onOpenCategory(id)}
-                    className="flex items-center gap-2 rounded-full border border-white/20 bg-white/10 py-1.5 pl-2 pr-3.5 text-[13px] font-medium text-white/85 backdrop-blur-md transition-colors hover:border-white/35 hover:bg-white/15"
-                  >
-                    <span className="grid h-6 w-6 place-items-center rounded-full bg-white/10 text-white/70">
-                      <Icon className="h-3.5 w-3.5" strokeWidth={2} />
-                    </span>
-                    {t(`short.${id}`)}
-                    <span className="text-[12.5px] font-semibold text-emerald-300/90">
-                      {live} {t('hero.chip.live')} ↗
-                    </span>
-                  </button>
-                )
-              })}
-            </div>
-          </Reveal>
-
+        <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-center px-5 pb-12 pt-32 sm:px-8 sm:pt-36">
           <Reveal delay={0.08}>
-            <h1 className="mt-8 max-w-4xl text-balance text-[44px] font-extrabold leading-[1.02] tracking-tight sm:text-6xl lg:text-[72px]">
+            <h1 className="max-w-4xl text-balance text-[44px] font-extrabold leading-[1.02] tracking-tight sm:text-6xl lg:text-[72px]">
               {t('hero.titleA')}
               <br />
               {t('hero.titleB')}
@@ -155,6 +126,7 @@ export function HeroSection({
             {FEATURED.map((id) => {
               const cat = CATALOGUE.find((c) => c.id === id)
               if (!cat) return null
+              const Icon = CATEGORY_ICON[id]
               return (
                 <button
                   key={id}
@@ -163,9 +135,9 @@ export function HeroSection({
                   className="group border-b border-r border-border px-4 py-9 text-center transition-colors last:border-r-0 hover:bg-brand-soft"
                 >
                   <span className="mb-4 grid h-12 place-items-center">
-                    <CategoryGlyph
-                      id={id}
-                      className="transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-105"
+                    <Icon
+                      className="h-10 w-10 text-orange transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-105"
+                      strokeWidth={1.5}
                     />
                   </span>
                   <span className="block text-sm font-medium leading-snug text-navy">{t(`short.${id}`)}</span>

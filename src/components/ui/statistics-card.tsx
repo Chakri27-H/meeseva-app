@@ -28,9 +28,7 @@ export function Stats() {
 
   const bars = [
     { value: STATS.avail, labelKey: 'chip.available', delay: 0.2 },
-    { value: STATS.partial, labelKey: 'chip.partial', delay: 0.4 },
-    { value: STATS.new, labelKey: 'chip.new', highlight: true, showToolTip: true, delay: 0.6 },
-    { value: STATS.central, labelKey: 'chip.central', delay: 0.8 },
+    { value: STATS.soon, labelKey: 'chip.soon', highlight: true, showToolTip: true, delay: 0.4 },
   ]
   const max = Math.max(...bars.map((b) => b.value))
 

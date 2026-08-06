@@ -1,9 +1,14 @@
-import { Sun, Moon, Globe } from 'lucide-react'
+import { Sun, Moon, Globe, Phone } from 'lucide-react'
 import { useA11y, type Theme, type TextSize } from '@/lib/a11y'
 import { useLang, type Lang } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
 const LANG_LABEL: Record<Lang, string> = { en: 'English', te: 'తెలుగు' }
+
+const LEADERS = [
+  { img: '/images/Revanth reddy.jpg', roleKey: 'leader.cm.role', nameKey: 'leader.cm.name' },
+  { img: '/images/Sridhar babu.webp', roleKey: 'leader.it.role', nameKey: 'leader.it.name' },
+]
 
 /**
  * One segmented-control button. Fixed height so every control in the bar shares
@@ -108,53 +113,87 @@ export function AccessibilityBar() {
       className="fixed inset-x-0 top-0 z-[60] h-[var(--a11y-bar-h)] border-b border-white/15 bg-brand-deep text-white"
     >
       <div className="mx-auto flex h-full max-w-[1440px] items-center gap-2.5 overflow-x-auto px-4 text-[12.5px] sm:gap-3.5 sm:px-8">
-        <a
-          href="#main-content"
-          className="inline-flex h-7 shrink-0 items-center whitespace-nowrap rounded px-2 font-medium text-white/85 underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-        >
-          {t('a11y.skip')}
-        </a>
+        {/* every control in one left-hand cluster */}
+        <div className="flex shrink-0 items-center gap-2.5 sm:gap-3.5">
+          {/* text size */}
+          <div className="flex shrink-0 items-center gap-1" role="group" aria-label={t('a11y.textSize')}>
+            {textOptions.map((o) => (
+              <Segment
+                key={o.value}
+                active={textSize === o.value}
+                label={o.label}
+                title={o.title}
+                onClick={() => setTextSize(o.value)}
+                className={o.className}
+              />
+            ))}
+          </div>
 
-        <Divider />
+          <Divider />
 
-        {/* text size */}
-        <div className="flex shrink-0 items-center gap-1" role="group" aria-label={t('a11y.textSize')}>
-          {textOptions.map((o) => (
-            <Segment
-              key={o.value}
-              active={textSize === o.value}
-              label={o.label}
-              title={o.title}
-              onClick={() => setTextSize(o.value)}
-              className={o.className}
-            />
-          ))}
+          <ThemeToggle
+            isDark={isDark}
+            onToggle={() => setTheme(nextTheme)}
+            label={themeLabel}
+            switchLabel={t('a11y.themeSwitch')}
+          />
+
+          <Divider />
+
+          {/* helpline, moved up from the old utility bar */}
+          <a
+            href="tel:18001234567"
+            className="inline-flex h-7 shrink-0 items-center gap-2 whitespace-nowrap rounded px-1 text-white/80 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
+            <Phone aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-orange" strokeWidth={2} />
+            <span className="hidden sm:inline">{t('util.callOn')}</span> 1800 123 4567
+          </a>
+
+          <Divider />
+
+          <div className="flex shrink-0 items-center gap-1" role="group" aria-label={t('a11y.language')}>
+            <Globe aria-hidden="true" className="mr-0.5 h-3.5 w-3.5 shrink-0 text-white/60" />
+            {(['en', 'te'] as const).map((l) => (
+              <Segment
+                key={l}
+                active={lang === l}
+                label={LANG_LABEL[l]}
+                title={LANG_LABEL[l]}
+                onClick={() => setLang(l)}
+                className="whitespace-nowrap"
+              />
+            ))}
+            {/* Urdu is listed but inert: there is no dictionary behind it yet,
+                so it is deliberately not part of the Lang union. */}
+            <span
+              lang="ur"
+              aria-disabled="true"
+              title={t('a11y.langUnavailable')}
+              className="inline-flex h-7 min-w-[28px] cursor-not-allowed items-center justify-center whitespace-nowrap rounded px-2.5 font-medium leading-none text-white/35"
+            >
+              اردو
+            </span>
+          </div>
         </div>
 
-        <Divider />
-
-        <ThemeToggle
-          isDark={isDark}
-          onToggle={() => setTheme(nextTheme)}
-          label={themeLabel}
-          switchLabel={t('a11y.themeSwitch')}
-        />
-
-        {/* the divider carries the auto margin so it stays next to the language
-            group it separates, rather than being stranded beside the toggle */}
-        <Divider className="ml-auto" />
-
-        <div className="flex shrink-0 items-center gap-1" role="group" aria-label={t('a11y.language')}>
-          <Globe aria-hidden="true" className="mr-0.5 h-3.5 w-3.5 shrink-0 text-white/60" />
-          {(['en', 'te'] as const).map((l) => (
-            <Segment
-              key={l}
-              active={lang === l}
-              label={LANG_LABEL[l]}
-              title={LANG_LABEL[l]}
-              onClick={() => setLang(l)}
-              className="whitespace-nowrap"
-            />
+        {/* state leadership, holding the right edge */}
+        <div className="ml-auto hidden shrink-0 items-center gap-6 xl:flex">
+          {LEADERS.map((l) => (
+            <span key={l.img} className="flex items-center gap-2.5 whitespace-nowrap">
+              <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full ring-1 ring-white/30">
+                <img
+                  src={l.img}
+                  alt={t(l.nameKey)}
+                  className="absolute inset-0 h-full w-full object-cover object-top"
+                />
+              </span>
+              <span className="leading-tight">
+                <span className="block text-[9.5px] uppercase tracking-[0.12em] text-white/45">
+                  {t(l.roleKey)}
+                </span>
+                <span className="block text-[12px] font-semibold text-white">{t(l.nameKey)}</span>
+              </span>
+            </span>
           ))}
         </div>
       </div>

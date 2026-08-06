@@ -1,8 +1,7 @@
 import { Building2, Clock, ArrowLeft, ArrowUpRight } from 'lucide-react'
-import { bandCount, type Category } from '@/lib/catalogue'
-import { BANDS, CHIP_CLASS } from '@/lib/category-meta'
+import { bandCount, isLive, type Category } from '@/lib/catalogue'
+import { CATEGORY_ICON, BANDS, CHIP_CLASS } from '@/lib/category-meta'
 import { useLang, catName, catTag, tDept, tService } from '@/lib/i18n'
-import { CategoryGlyph } from './category-glyph'
 import { Reveal } from './reveal'
 
 export function CategoryDetail({
@@ -15,6 +14,7 @@ export function CategoryDetail({
   onOpenConsent: (svc: string) => void
 }) {
   const { t, lang } = useLang()
+  const Icon = CATEGORY_ICON[category.id]
 
   return (
     <div className="mx-auto max-w-[1440px] px-5 py-10 sm:px-8">
@@ -41,12 +41,8 @@ export function CategoryDetail({
 
       {/* detail hero */}
       <div className="flex flex-col items-start gap-5 rounded-2xl bg-gradient-to-r from-brand-deep to-brand p-7 text-white shadow-[0_16px_50px_rgba(1,97,59,0.16)] sm:flex-row sm:items-center sm:p-8">
-        <span className="grid h-[68px] w-[68px] shrink-0 place-items-center overflow-hidden rounded-xl bg-white/10 ring-1 ring-white/15">
-          <CategoryGlyph
-            id={category.id}
-            photoClassName="h-[68px] w-[68px] rounded-xl"
-            iconClassName="h-9 w-9 text-white"
-          />
+        <span className="grid h-[68px] w-[68px] shrink-0 place-items-center rounded-xl bg-white/10 ring-1 ring-white/15">
+          <Icon className="h-9 w-9" strokeWidth={1.5} />
         </span>
         <div className="min-w-0">
           <span className="text-[12px] font-semibold uppercase tracking-[0.16em] text-white/55">
@@ -64,7 +60,7 @@ export function CategoryDetail({
               {t('cat.live', { n: bandCount(category, 'available') })}
             </span>
             <span className="rounded-full bg-status-new-soft px-3 py-1 text-[11.5px] font-semibold text-status-new">
-              {t('cat.proposed', { n: bandCount(category, 'new') })}
+              {t('cat.proposed', { n: bandCount(category, 'soon') })}
             </span>
           </div>
         </div>
@@ -96,10 +92,13 @@ export function CategoryDetail({
             <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-2">
               {rows.map((it, idx) => (
                 <Reveal key={`${it.sl}-${idx}`} delay={Math.min(idx, 6) * 0.03} y={12} className="h-full">
+                  {/* only live services can be applied for */}
                   <button
                     type="button"
+                    disabled={!isLive(it)}
                     onClick={() => onOpenConsent(it.event)}
-                    className="group flex h-full w-full flex-col rounded-2xl border border-border bg-card p-5 text-left transition-all hover:-translate-y-0.5 hover:border-brand hover:shadow-[0_12px_30px_rgba(1,97,59,0.10)]"
+                    title={isLive(it) ? undefined : t('band.soon.title')}
+                    className="group flex h-full w-full flex-col rounded-2xl border border-border bg-card p-5 text-left transition-all enabled:hover:-translate-y-0.5 enabled:hover:border-brand enabled:hover:shadow-[0_12px_30px_rgba(1,97,59,0.10)] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {/* top row: number + status */}
                     <div className="mb-3 flex items-center justify-between gap-3">

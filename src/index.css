@@ -74,7 +74,10 @@
   --radius: 0.75rem;
 
   /* height of the persistent accessibility bar â€” headers offset by this */
-  --a11y-bar-h: 44px;
+  --a11y-bar-h: 52px;
+
+  /* the dashboard's own top bar, stacked under the site-wide one */
+  --dash-bar-h: 60px;
 
   /* Font families (loaded via Google Fonts in index.html) */
   --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;

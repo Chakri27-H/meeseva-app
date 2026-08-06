@@ -5,9 +5,7 @@ import { useLang } from '@/lib/i18n'
 const ITEMS: { key: keyof typeof STATS; accent?: boolean }[] = [
   { key: 'total' },
   { key: 'avail' },
-  { key: 'partial' },
-  { key: 'new', accent: true },
-  { key: 'central' },
+  { key: 'soon', accent: true },
 ]
 
 function useCountUp(target: number, run: boolean) {

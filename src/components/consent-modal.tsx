@@ -7,19 +7,14 @@ import {
   Check,
   Sparkles,
   UserRound,
-  Eye,
-  EyeOff,
   CircleAlert,
-  IdCard,
-  KeyRound,
 } from 'lucide-react'
 import { useLang } from '@/lib/i18n'
-import { LOGIN_AGE, useSession, type LoginMethod } from '@/lib/session'
+import { useSession } from '@/lib/session'
 
 const CONSENT_ITEMS = [
   { tKey: 'consent.item1.t', sKey: 'consent.item1.s', on: true },
   { tKey: 'consent.item2.t', sKey: 'consent.item2.s', on: true },
-  { tKey: 'consent.item3.t', sKey: 'consent.item3.s', on: true },
   { tKey: 'consent.item4.t', sKey: 'consent.item4.s', on: false },
   { tKey: 'consent.item5.t', sKey: 'consent.item5.s', on: false },
 ]
@@ -61,17 +56,12 @@ export function ConsentModal({
   const cardRef = useRef<HTMLDivElement>(null)
 
   /* --- login step --------------------------------------------------------
-     Citizens authenticate with Aadhaar + OTP (which is what lets MeeSeva pull
-     their records), or with the username + password every citizen aged 5 and
-     above holds. --- */
+     Citizens authenticate with Aadhaar + OTP, which is what lets MeeSeva pull
+     their records. --- */
   const { login } = useSession()
-  const [method, setMethod] = useState<LoginMethod>('aadhaar')
   const [aadhaar, setAadhaar] = useState('')
   const [otpSent, setOtpSent] = useState(false)
   const [otp, setOtp] = useState('')
-  const [username, setUsername] = useState('')
-  const [password, setPassword] = useState('')
-  const [showPwd, setShowPwd] = useState(false)
   const [loginError, setLoginError] = useState('')
 
   /** digits only, max 12, displayed in 4-4-4 groups */
@@ -83,21 +73,12 @@ export function ConsentModal({
       setStep(0)
       setChecks(CONSENT_ITEMS.map((c) => c.on))
       setFetched(0)
-      setMethod('aadhaar')
       setAadhaar('')
       setOtpSent(false)
       setOtp('')
-      setUsername('')
-      setPassword('')
-      setShowPwd(false)
       setLoginError('')
     }
   }, [open])
-
-  function chooseMethod(next: LoginMethod) {
-    setMethod(next)
-    setLoginError('')
-  }
 
   function sendOtp() {
     if (aadhaarDigits.length !== 12) {
@@ -109,22 +90,17 @@ export function ConsentModal({
   }
 
   function submitLogin() {
-    if (method === 'aadhaar') {
-      if (aadhaarDigits.length !== 12) {
-        setLoginError(t('login.aadhaar.err'))
-        return
-      }
-      if (otp.replace(/\D/g, '').length !== 6) {
-        setLoginError(t('login.otp.err'))
-        return
-      }
-    } else if (!username.trim() || !password) {
-      setLoginError(t('consent.login.err'))
+    if (aadhaarDigits.length !== 12) {
+      setLoginError(t('login.aadhaar.err'))
+      return
+    }
+    if (otp.replace(/\D/g, '').length !== 6) {
+      setLoginError(t('login.otp.err'))
       return
     }
 
     setLoginError('')
-    login(method)
+    login('aadhaar')
     setStep(1)
   }
 
@@ -185,139 +161,68 @@ export function ConsentModal({
               <h3 className="mb-1 text-xl font-bold text-navy">{t('consent.login.h')}</h3>
               <p className="mb-4 text-sm text-muted-foreground">{t('consent.login.p')}</p>
 
-              {/* Aadhaar OTP is the path that unlocks the record pull */}
-              <div className="mb-4 flex rounded-lg border-[1.5px] border-border p-1">
-                    {(
-                      [
-                        { id: 'aadhaar', label: t('login.method.aadhaar'), icon: IdCard },
-                        { id: 'password', label: t('login.method.password'), icon: KeyRound },
-                      ] as const
-                    ).map((m) => {
-                      const Icon = m.icon
-                      const active = method === m.id
-                      return (
-                        <button
-                          key={m.id}
-                          type="button"
-                          onClick={() => chooseMethod(m.id)}
-                          aria-pressed={active}
-                          className={`flex flex-1 items-center justify-center gap-1.5 rounded-md px-2 py-2.5 text-[12.5px] font-semibold transition-colors ${
-                            active ? 'bg-brand text-brand-foreground' : 'text-muted-foreground hover:bg-muted'
-                          }`}
-                        >
-                          <Icon className="h-4 w-4 shrink-0" strokeWidth={2} />
-                          {m.label}
-                        </button>
-                      )
-                    })}
+              {/* Aadhaar + OTP is the only path: it is what unlocks the record pull */}
+              <TextField
+                label={t('login.aadhaar.label')}
+                value={aadhaar}
+                onChange={(v) => setAadhaar(formatAadhaar(v))}
+                placeholder={t('login.aadhaar.ph')}
+                inputMode="numeric"
+                autoComplete="off"
+                disabled={otpSent}
+                invalid={Boolean(loginError) && aadhaarDigits.length !== 12}
+                onEnter={otpSent ? submitLogin : sendOtp}
+              />
+
+              {otpSent && (
+                <>
+                  <div className="-mt-1 mb-3.5 flex gap-2.5 rounded-lg border border-status-available/25 bg-status-available-soft px-4 py-3 text-[12.5px] leading-relaxed text-status-available">
+                    <Check className="mt-px h-4 w-4 shrink-0" strokeWidth={3} />
+                    <span>{t('login.otp.sent', { n: aadhaarDigits.slice(-4) })}</span>
                   </div>
+                  <TextField
+                    label={t('login.otp.label')}
+                    value={otp}
+                    onChange={(v) => setOtp(v.replace(/\D/g, '').slice(0, 6))}
+                    placeholder={t('login.otp.ph')}
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    invalid={Boolean(loginError) && otp.replace(/\D/g, '').length !== 6}
+                    onEnter={submitLogin}
+                  />
+                  <div className="-mt-1 mb-4 flex flex-wrap items-center justify-between gap-2 text-[12.5px] font-medium">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOtpSent(false)
+                        setOtp('')
+                        setLoginError('')
+                      }}
+                      className="text-brand underline-offset-4 hover:underline"
+                    >
+                      {t('login.otp.change')}
+                    </button>
+                    <button type="button" className="text-brand underline-offset-4 hover:underline">
+                      {t('login.otp.resend')}
+                    </button>
+                  </div>
+                </>
+              )}
 
-                  {method === 'aadhaar' ? (
-                    <>
-                      <TextField
-                        label={t('login.aadhaar.label')}
-                        value={aadhaar}
-                        onChange={(v) => setAadhaar(formatAadhaar(v))}
-                        placeholder={t('login.aadhaar.ph')}
-                        inputMode="numeric"
-                        autoComplete="off"
-                        disabled={otpSent}
-                        invalid={Boolean(loginError) && aadhaarDigits.length !== 12}
-                        onEnter={otpSent ? submitLogin : sendOtp}
-                      />
+              <LoginError message={loginError} />
 
-                      {otpSent && (
-                        <>
-                          <div className="-mt-1 mb-3.5 flex gap-2.5 rounded-lg border border-status-available/25 bg-status-available-soft px-4 py-3 text-[12.5px] leading-relaxed text-status-available">
-                            <Check className="mt-px h-4 w-4 shrink-0" strokeWidth={3} />
-                            <span>{t('login.otp.sent', { n: aadhaarDigits.slice(-4) })}</span>
-                          </div>
-                          <TextField
-                            label={t('login.otp.label')}
-                            value={otp}
-                            onChange={(v) => setOtp(v.replace(/\D/g, '').slice(0, 6))}
-                            placeholder={t('login.otp.ph')}
-                            inputMode="numeric"
-                            autoComplete="one-time-code"
-                            invalid={Boolean(loginError) && otp.replace(/\D/g, '').length !== 6}
-                            onEnter={submitLogin}
-                          />
-                          <div className="-mt-1 mb-4 flex flex-wrap items-center justify-between gap-2 text-[12.5px] font-medium">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setOtpSent(false)
-                                setOtp('')
-                                setLoginError('')
-                              }}
-                              className="text-brand underline-offset-4 hover:underline"
-                            >
-                              {t('login.otp.change')}
-                            </button>
-                            <button type="button" className="text-brand underline-offset-4 hover:underline">
-                              {t('login.otp.resend')}
-                            </button>
-                          </div>
-                        </>
-                      )}
-                    </>
-                  ) : (
-                    <>
-                      <TextField
-                        label={t('consent.login.user')}
-                        value={username}
-                        onChange={setUsername}
-                        placeholder={t('consent.login.userPh')}
-                        autoComplete="username"
-                        invalid={Boolean(loginError) && !username.trim()}
-                      />
-                      <TextField
-                        label={t('consent.login.pwd')}
-                        value={password}
-                        onChange={setPassword}
-                        placeholder={t('consent.login.pwdPh')}
-                        type={showPwd ? 'text' : 'password'}
-                        autoComplete="current-password"
-                        invalid={Boolean(loginError) && !password}
-                        onEnter={submitLogin}
-                        adornment={
-                          <button
-                            type="button"
-                            onClick={() => setShowPwd((v) => !v)}
-                            aria-label={showPwd ? t('consent.login.hide') : t('consent.login.show')}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-brand"
-                          >
-                            {showPwd ? <EyeOff className="h-4.5 w-4.5" /> : <Eye className="h-4.5 w-4.5" />}
-                          </button>
-                        }
-                      />
-                      <div className="-mt-1 mb-4 flex flex-wrap items-center justify-between gap-2 text-[12.5px] font-medium">
-                        <button type="button" className="text-brand underline-offset-4 hover:underline">
-                          {t('consent.login.forgot')}
-                        </button>
-                        <button type="button" className="text-brand underline-offset-4 hover:underline">
-                          {t('consent.login.register')}
-                        </button>
-                      </div>
-                    </>
-                  )}
+              <button
+                type="button"
+                onClick={otpSent ? submitLogin : sendOtp}
+                className="mt-1 w-full rounded-lg bg-orange py-3.5 text-[15px] font-semibold text-orange-foreground transition-colors hover:bg-[#d85f22]"
+              >
+                {otpSent ? t('consent.login.btn') : t('login.aadhaar.send')}
+              </button>
 
-                  <LoginError message={loginError} />
-
-                  <button
-                    type="button"
-                    onClick={method === 'aadhaar' && !otpSent ? sendOtp : submitLogin}
-                    className="mt-1 w-full rounded-lg bg-orange py-3.5 text-[15px] font-semibold text-orange-foreground transition-colors hover:bg-[#d85f22]"
-                  >
-                    {method === 'aadhaar' && !otpSent ? t('login.aadhaar.send') : t('consent.login.btn')}
-                  </button>
-
-              {/* why Aadhaar, and the age rule behind the password option */}
               <div className="mt-4 flex gap-2.5 rounded-lg border border-brand/20 bg-brand-soft px-4 py-3 text-[12.5px] leading-relaxed text-brand">
                 <ShieldCheck className="mt-px h-4 w-4 shrink-0" />
-                <span>{method === 'aadhaar' ? t('login.aadhaar.why') : t('login.ageRule', { n: LOGIN_AGE })}</span>
+                <span>{t('login.aadhaar.why')}</span>
               </div>
-
             </div>
           )}
 

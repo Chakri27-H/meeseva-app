@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Phone, Clock, Search, ChevronDown, Menu, X, CircleUserRound } from 'lucide-react'
+import { Search, ChevronDown, Menu, X, CircleUserRound } from 'lucide-react'
 import { MeeSevaLogo } from './meeseva-logo'
 import { useLang } from '@/lib/i18n'
 import { useSession } from '@/lib/session'
@@ -12,11 +12,6 @@ const NAV: { key: string; href: string; to?: string; caret?: boolean }[] = [
   { key: 'nav.lifeServices', href: '#allcats', caret: true },
   { key: 'nav.centres', href: '/centres', to: '/centres' },
   { key: 'nav.contact', href: '#footer' },
-]
-
-const LEADERS = [
-  { img: '/images/Revanth reddy.jpg', roleKey: 'leader.cm.role', nameKey: 'leader.cm.name' },
-  { img: '/images/Sridhar babu.webp', roleKey: 'leader.it.role', nameKey: 'leader.it.name' },
 ]
 
 export function SiteHeader({
@@ -56,55 +51,7 @@ export function SiteHeader({
 
   return (
     <div className={cn(overlay && 'fixed inset-x-0 top-[var(--a11y-bar-h)] z-40')}>
-      {/* utility bar */}
-      <div
-        className={cn(
-          'text-[12.5px] text-white/70',
-          overlay ? (scrolled ? 'bg-brand-deep' : 'border-b border-white/10 bg-black/20 backdrop-blur-sm') : 'bg-brand-deep',
-        )}
-      >
-        <div className="mx-auto flex h-[56px] max-w-[1440px] items-center justify-between px-5 sm:px-8">
-          <div className="flex items-center gap-4 sm:gap-7">
-            <span className="flex items-center gap-2 whitespace-nowrap">
-              <Phone className="h-3.5 w-3.5 text-orange" strokeWidth={2} />
-              <span className="hidden sm:inline">{t('util.callOn')}</span> 1800 123 4567
-            </span>
-            <span className="hidden items-center gap-2 whitespace-nowrap md:flex">
-              <Clock className="h-3.5 w-3.5 text-orange" strokeWidth={2} />
-              {t('util.hours')}
-            </span>
-          </div>
-          {/* placeholder links (small screens) */}
-          <div className="flex items-center gap-5 lg:hidden">
-            <a href="#" className="transition-colors hover:text-white">
-              {t('util.council')}
-            </a>
-            <a href="#" className="hidden transition-colors hover:text-white sm:inline">
-              {t('util.vacancies')}
-            </a>
-            <a href="#footer" className="transition-colors hover:text-white">
-              {t('util.grievances')}
-            </a>
-          </div>
-
-          {/* state leadership (large screens) */}
-          <div className="hidden items-center gap-6 lg:flex">
-            {LEADERS.map((l) => (
-              <span key={l.img} className="flex items-center gap-2.5 whitespace-nowrap">
-                <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full ring-1 ring-white/30">
-                  <img src={l.img} alt={t(l.nameKey)} className="absolute inset-0 h-full w-full object-cover object-top" />
-                </span>
-                <span className="leading-tight">
-                  <span className="block text-[10px] uppercase tracking-[0.12em] text-white/45">{t(l.roleKey)}</span>
-                  <span className="block text-[12.5px] font-semibold text-white">{t(l.nameKey)}</span>
-                </span>
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* main header */}
+      {/* single header: logo and tabs together on the left, actions right */}
       <header
         className={cn(
           'transition-colors duration-300',
@@ -115,7 +62,7 @@ export function SiteHeader({
             : 'sticky top-[var(--a11y-bar-h)] z-30 border-b border-border bg-background/90 backdrop-blur-md backdrop-saturate-150',
         )}
       >
-        <div className="mx-auto flex h-[78px] max-w-[1440px] items-center gap-4 px-5 sm:px-8 xl:gap-6">
+        <div className="mx-auto flex h-[78px] max-w-[1440px] items-center gap-5 px-5 sm:px-8">
           <Link to="/" onClick={goHome} aria-label="MeeSeva home" className="shrink-0">
             <MeeSevaLogo onLight={!overlay} />
           </Link>
@@ -162,7 +109,7 @@ export function SiteHeader({
             })}
           </nav>
 
-          <div className="ml-auto flex items-center gap-4 sm:gap-5">
+          <div className="ml-auto flex shrink-0 items-center gap-4 sm:gap-5">
             <button
               type="button"
               onClick={onSearchFocus}
