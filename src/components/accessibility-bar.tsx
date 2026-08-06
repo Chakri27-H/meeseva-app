@@ -113,8 +113,29 @@ export function AccessibilityBar() {
       className="fixed inset-x-0 top-0 z-[60] h-[var(--a11y-bar-h)] border-b border-white/15 bg-brand-deep text-white"
     >
       <div className="mx-auto flex h-full max-w-[1440px] items-center gap-2.5 overflow-x-auto px-4 text-[12.5px] sm:gap-3.5 sm:px-8">
-        {/* every control in one left-hand cluster */}
-        <div className="flex shrink-0 items-center gap-2.5 sm:gap-3.5">
+        {/* state leadership, holding the left edge */}
+        <div className="hidden shrink-0 items-center gap-6 xl:flex">
+          {LEADERS.map((l) => (
+            <span key={l.img} className="flex items-center gap-2.5 whitespace-nowrap">
+              <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full ring-1 ring-white/30">
+                <img
+                  src={l.img}
+                  alt={t(l.nameKey)}
+                  className="absolute inset-0 h-full w-full object-cover object-top"
+                />
+              </span>
+              <span className="leading-tight">
+                <span className="block text-[9.5px] uppercase tracking-[0.12em] text-white/45">
+                  {t(l.roleKey)}
+                </span>
+                <span className="block text-[12px] font-semibold text-white">{t(l.nameKey)}</span>
+              </span>
+            </span>
+          ))}
+        </div>
+
+        {/* every control in one right-hand cluster */}
+        <div className="ml-auto flex shrink-0 items-center gap-2.5 sm:gap-3.5">
           {/* text size */}
           <div className="flex shrink-0 items-center gap-1" role="group" aria-label={t('a11y.textSize')}>
             {textOptions.map((o) => (
@@ -174,27 +195,6 @@ export function AccessibilityBar() {
               اردو
             </span>
           </div>
-        </div>
-
-        {/* state leadership, holding the right edge */}
-        <div className="ml-auto hidden shrink-0 items-center gap-6 xl:flex">
-          {LEADERS.map((l) => (
-            <span key={l.img} className="flex items-center gap-2.5 whitespace-nowrap">
-              <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full ring-1 ring-white/30">
-                <img
-                  src={l.img}
-                  alt={t(l.nameKey)}
-                  className="absolute inset-0 h-full w-full object-cover object-top"
-                />
-              </span>
-              <span className="leading-tight">
-                <span className="block text-[9.5px] uppercase tracking-[0.12em] text-white/45">
-                  {t(l.roleKey)}
-                </span>
-                <span className="block text-[12px] font-semibold text-white">{t(l.nameKey)}</span>
-              </span>
-            </span>
-          ))}
         </div>
       </div>
     </nav>
