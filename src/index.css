@@ -73,7 +73,7 @@
   color-scheme: light;
   --radius: 0.75rem;
 
-  /* height of the persistent accessibility bar â€” headers offset by this */
+  /* height of the persistent accessibility bar — headers offset by this */
   --a11y-bar-h: 52px;
 
   /* the dashboard's own top bar, stacked under the site-wide one */

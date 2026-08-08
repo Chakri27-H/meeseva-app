@@ -1,6 +1,6 @@
 import { useMemo, forwardRef } from 'react'
 import { Search } from 'lucide-react'
-import { CATALOGUE, STATS, bandCount, type Category, type Service } from '@/lib/catalogue'
+import { CATALOGUE, STATS, bandCount, isLive, type Category, type Service } from '@/lib/catalogue'
 import { CATEGORY_ICON, CHIP_CLASS } from '@/lib/category-meta'
 import { useLang, catName, catTag, tDept, tService } from '@/lib/i18n'
 import { Reveal } from './reveal'
@@ -77,8 +77,10 @@ export const CatalogueSection = forwardRef<
                     <button
                       key={`${c.id}-${i.sl}-${idx}`}
                       type="button"
-                      onClick={() => onOpenCategory(c.id)}
-                      className="group flex items-start gap-4 rounded-xl border border-border bg-card px-5 py-4 text-left transition-all hover:translate-x-0.5 hover:border-brand hover:shadow-[0_4px_16px_rgba(1,97,59,0.06)]"
+                      disabled={!isLive(i)}
+                      onClick={() => onOpenConsent(i.event)}
+                      title={isLive(i) ? undefined : t('band.soon.title')}
+                      className="group flex items-start gap-4 rounded-xl border border-border bg-card px-5 py-4 text-left transition-all enabled:hover:translate-x-0.5 enabled:hover:border-brand enabled:hover:shadow-[0_4px_16px_rgba(1,97,59,0.06)] disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand-soft text-brand">
                         <Icon className="h-5 w-5" strokeWidth={1.7} />

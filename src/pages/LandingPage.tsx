@@ -48,7 +48,6 @@ export function LandingPage() {
     <div id="top">
       <SiteHeader
         overlay={!category}
-        onSearchFocus={focusSearch}
         onOpenConsent={() => setConsent({ open: true, service: '' })}
         onGoHome={goHome}
       />

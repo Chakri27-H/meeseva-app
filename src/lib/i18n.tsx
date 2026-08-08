@@ -10,6 +10,7 @@ type Dict = Record<string, string>
 const UI: Record<Lang, Dict> = {
   en: {
     'util.callOn': 'Call on:',
+    'form.required': 'required',
 
     'a11y.title': 'Accessibility settings',
     'a11y.textSize': 'Text size',
@@ -23,6 +24,7 @@ const UI: Record<Lang, Dict> = {
 
     'nav.home': 'Home',
     'nav.lifeServices': 'Life Services',
+    'nav.allServices': 'Browse all life stages',
     'nav.centres': 'Centres',
     'nav.contact': 'Contact',
 
@@ -227,6 +229,7 @@ const UI: Record<Lang, Dict> = {
   },
   te: {
     'util.callOn': 'కాల్ చేయండి:',
+    'form.required': 'తప్పనిసరి',
 
     'a11y.title': 'ప్రాప్యత సెట్టింగ్‌లు',
     'a11y.textSize': 'అక్షర పరిమాణం',
@@ -240,6 +243,7 @@ const UI: Record<Lang, Dict> = {
 
     'nav.home': 'హోమ్',
     'nav.lifeServices': 'జీవన సేవలు',
+    'nav.allServices': 'అన్ని జీవన దశలను చూడండి',
     'nav.centres': 'కేంద్రాలు',
     'nav.contact': 'సంప్రదించండి',
 
@@ -477,12 +481,10 @@ function fill(str: string, vars?: Record<string, string | number>) {
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>('en')
-
-  useEffect(() => {
+  const [lang, setLangState] = useState<Lang>(() => {
     const saved = (typeof localStorage !== 'undefined' && localStorage.getItem('meeseva-lang')) as Lang | null
-    if (saved === 'en' || saved === 'te') setLangState(saved)
-  }, [])
+    return saved === 'en' || saved === 'te' ? saved : 'en'
+  })
 
   useEffect(() => {
     document.documentElement.dataset.lang = lang

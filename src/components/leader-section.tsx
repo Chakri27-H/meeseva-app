@@ -10,6 +10,9 @@ export function LeaderSection() {
             <img
               src="/images/Revanth reddy.jpg"
               alt="Sri A. Revanth Reddy, Hon'ble Chief Minister of Telangana"
+              width={819}
+              height={991}
+              loading="lazy"
               className="absolute inset-0 h-full w-full object-cover"
             />
           </div>

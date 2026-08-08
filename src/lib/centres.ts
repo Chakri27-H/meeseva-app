@@ -66,8 +66,10 @@ export const CENTRE_COLUMNS: { key: CentreColumn; label: string }[] = [
   { key: 'total', label: 'TOTAL' },
 ]
 
+export type CentreTotals = { govt: number; tsts: number; tsonline: number; oss: number; total: number }
+
 /** Column totals for any subset of rows, so a filtered table can foot itself. */
-export function sumCentres(rows: CentreRow[]) {
+export function sumCentres(rows: CentreRow[]): CentreTotals {
   return rows.reduce(
     (acc, r) => ({
       govt: acc.govt + r.govt,
