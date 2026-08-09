@@ -5,6 +5,7 @@ import { WhatsAppPage } from '@/pages/WhatsAppPage'
 import { ProfilePage } from '@/pages/ProfilePage'
 import { CentresPage } from '@/pages/CentresPage'
 import { AccessibilityBar } from '@/components/accessibility-bar'
+import { ToastHost } from '@/lib/toast'
 
 /**
  * Land at the top of each new page, unless the link carried a hash, in which
@@ -36,6 +37,7 @@ function App() {
     <>
       {/* constant across every route */}
       <AccessibilityBar />
+      <ToastHost />
       <ScrollToTop />
       <Routes>
         <Route path="/" element={<LandingPage />} />

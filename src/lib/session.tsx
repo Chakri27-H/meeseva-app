@@ -1,11 +1,14 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 
 /**
- * Demo session for the login → consent → profile flow.
+ * Session for the login → consent → profile flow. `login()` is fed a real
+ * `Citizen` pulled from the Aadhaar OTP API (see `src/lib/aadhaar-kyc/`) —
+ * this module doesn't know anything about that API, it just holds the result.
  *
  * Aadhaar only captures biometrics from age 5, so MeeSeva issues an account of
  * its own from that age. Under-fives have no login and are carried on a family
  * profile (FSC) instead, `needsOwnLogin` is the single place that rule lives.
+ * The family list is still demo data — there's no real API for it yet.
  */
 
 export const LOGIN_AGE = 5
@@ -25,14 +28,20 @@ export type FamilyMember = {
 export type Citizen = {
   name: string
   initials: string
-  meesevaId: string
   aadhaarMasked: string
   dob: string
+  /** UIDAI's raw code ('M' | 'F' | 'T') — resolved to a label at render time via i18n */
   gender: string
-  mobile: string
   address: string
-  fscId: string
+  /** kept separately from `address` for display contexts that just want a short place name */
+  district?: string
   loggedInWith: LoginMethod
+  /** data URI from the Aadhaar KYC photo, when the API returned one */
+  photoDataUri?: string
+  /** no real source for these once login pulls from the actual Aadhaar API — kept optional */
+  meesevaId?: string
+  fscId?: string
+  mobile?: string
 }
 
 /** Whole years between `dob` and today. Returns null for an unparseable date. */
@@ -53,19 +62,6 @@ export function needsOwnLogin(dob: string): boolean {
   return age !== null && age >= LOGIN_AGE
 }
 
-/** The citizen the concept demo signs you in as. */
-export const DEMO_CITIZEN: Omit<Citizen, 'loggedInWith'> = {
-  name: 'Ramesh Kumar',
-  initials: 'RK',
-  meesevaId: 'MS-TG-2019-4129',
-  aadhaarMasked: 'XXXX XXXX 4129',
-  dob: '1988-08-14',
-  gender: 'Male',
-  mobile: '+91 98xxx xx210',
-  address: 'H.No 4-21, Kolanupaka, Yadadri Bhuvanagiri, Telangana 508113',
-  fscId: 'FSC-TG-08-0043921',
-}
-
 const DEMO_FAMILY: FamilyMember[] = [
   { id: 'f1', name: 'Lakshmi Kumari', relation: 'fsc.rel.spouse', dob: '1992-03-02', aadhaar: 'XXXX XXXX 7781' },
   { id: 'f2', name: 'Anjali Kumari', relation: 'fsc.rel.daughter', dob: '2014-11-19', aadhaar: 'XXXX XXXX 3355' },
@@ -75,7 +71,7 @@ const DEMO_FAMILY: FamilyMember[] = [
 type SessionContextValue = {
   user: Citizen | null
   family: FamilyMember[]
-  login: (method: LoginMethod) => void
+  login: (citizen: Citizen) => void
   logout: () => void
   addFamilyMember: (m: Omit<FamilyMember, 'id'>) => void
   removeFamilyMember: (id: string) => void
@@ -83,7 +79,6 @@ type SessionContextValue = {
 
 const SessionContext = createContext<SessionContextValue | null>(null)
 
-const USER_KEY = 'meeseva-session'
 const FAMILY_KEY = 'meeseva-family'
 
 function readStored<T>(key: string, fallback: T): T {
@@ -104,18 +99,17 @@ function store(key: string, value: unknown) {
 }
 
 export function SessionProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<Citizen | null>(() => readStored<Citizen | null>(USER_KEY, null))
+  // The citizen record carries real PII once login goes through the actual Aadhaar
+  // API (name, DOB, address, photo) — kept in memory only, never localStorage, to
+  // avoid leaving that data readable by anything that can run script on the page.
+  const [user, setUser] = useState<Citizen | null>(null)
   const [family, setFamily] = useState<FamilyMember[]>(() => readStored<FamilyMember[]>(FAMILY_KEY, DEMO_FAMILY))
-
-  useEffect(() => {
-    store(USER_KEY, user)
-  }, [user])
 
   useEffect(() => {
     store(FAMILY_KEY, family)
   }, [family])
 
-  const login = (method: LoginMethod) => setUser({ ...DEMO_CITIZEN, loggedInWith: method })
+  const login = (citizen: Citizen) => setUser(citizen)
   const logout = () => setUser(null)
 
   const addFamilyMember = (m: Omit<FamilyMember, 'id'>) =>

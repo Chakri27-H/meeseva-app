@@ -2,6 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { useLang } from '@/lib/i18n'
 import { useSession } from '@/lib/session'
+import { useToast } from '@/lib/toast'
+import { AadhaarApiError, checkOtp, generateKey, generateOtp } from '@/lib/aadhaar-kyc/client'
+import { parseKycResponse } from '@/lib/aadhaar-kyc/decodeKycXml'
+import { mapKycToCitizen } from '@/lib/aadhaar-kyc/mapToCitizen'
 import { CONSENT_ITEMS, FETCH_KEYS } from './data'
 import { StepDots } from './step-dots'
 import { LoginStep } from './login-step'
@@ -11,19 +15,26 @@ import { DoneStep } from './done-step'
 
 export function ConsentModal({ open, service, onClose }: { open: boolean; service: string; onClose: () => void }) {
   const { t } = useLang()
+  const toast = useToast()
   const [step, setStep] = useState(0)
   const [checks, setChecks] = useState(CONSENT_ITEMS.map((c) => c.on))
   const [fetched, setFetched] = useState(0)
   const cardRef = useRef<HTMLDivElement>(null)
 
   /* --- login step --------------------------------------------------------
-     Citizens authenticate with Aadhaar + OTP, which is what lets MeeSeva pull
-     their records. --- */
+     Citizens authenticate with Aadhaar + OTP against the real MeeSeva Aadhaar
+     OTP Authentication API, which is what lets MeeSeva pull their records. --- */
   const { login } = useSession()
   const [aadhaar, setAadhaar] = useState('')
   const [otpSent, setOtpSent] = useState(false)
   const [otp, setOtp] = useState('')
   const [loginError, setLoginError] = useState('')
+  const [sendingOtp, setSendingOtp] = useState(false)
+  const [verifyingOtp, setVerifyingOtp] = useState(false)
+  // the key (step 1) and txn (step 2) the API hands back, needed for the final
+  // checkotp call — not rendered, so refs rather than state
+  const apiKeyRef = useRef('')
+  const txnRef = useRef('')
 
   /** digits only, max 12, displayed in 4-4-4 groups */
   const aadhaarDigits = aadhaar.replace(/\D/g, '')
@@ -41,19 +52,50 @@ export function ConsentModal({ open, service, onClose }: { open: boolean; servic
       setOtpSent(false)
       setOtp('')
       setLoginError('')
+      setSendingOtp(false)
+      setVerifyingOtp(false)
     }
   }
 
-  function sendOtp() {
+  // refs (unlike state) can't be written during render, so their reset goes in an effect
+  useEffect(() => {
+    if (open) {
+      apiKeyRef.current = ''
+      txnRef.current = ''
+    }
+  }, [open])
+
+  /** Distinguishes a transient failure (toast, worth retrying) from a terminal one (inline only). */
+  function reportApiError(err: unknown, terminalMessageKey: 'login.aadhaar.sendFailed' | 'login.otp.verifyFailed') {
+    if (err instanceof AadhaarApiError && err.retryable) {
+      setLoginError(t('login.network.err'))
+      toast.error(t('login.network.err'))
+      return
+    }
+    setLoginError(t(terminalMessageKey))
+  }
+
+  async function sendOtp() {
     if (aadhaarDigits.length !== 12) {
       setLoginError(t('login.aadhaar.err'))
       return
     }
     setLoginError('')
-    setOtpSent(true)
+    setSendingOtp(true)
+    try {
+      const key = await generateKey(aadhaarDigits)
+      const otpResponse = await generateOtp(aadhaarDigits, key)
+      apiKeyRef.current = key
+      txnRef.current = otpResponse.txn
+      setOtpSent(true)
+    } catch (err) {
+      reportApiError(err, 'login.aadhaar.sendFailed')
+    } finally {
+      setSendingOtp(false)
+    }
   }
 
-  function submitLogin() {
+  async function submitLogin() {
     if (aadhaarDigits.length !== 12) {
       setLoginError(t('login.aadhaar.err'))
       return
@@ -64,8 +106,18 @@ export function ConsentModal({ open, service, onClose }: { open: boolean; servic
     }
 
     setLoginError('')
-    login('aadhaar')
-    setStep(1)
+    setVerifyingOtp(true)
+    try {
+      const response = await checkOtp(aadhaarDigits, apiKeyRef.current, txnRef.current, otp)
+      const xml = atob(response.responseXML)
+      const citizen = mapKycToCitizen(parseKycResponse(xml), 'aadhaar')
+      login(citizen)
+      setStep(1)
+    } catch (err) {
+      reportApiError(err, 'login.otp.verifyFailed')
+    } finally {
+      setVerifyingOtp(false)
+    }
   }
 
   // fetch animation on step 2 (fetched is reset to 0 where step is set to 2)
@@ -132,6 +184,8 @@ export function ConsentModal({ open, service, onClose }: { open: boolean; servic
               otp={otp}
               setOtp={setOtp}
               loginError={loginError}
+              sending={sendingOtp}
+              verifying={verifyingOtp}
               onChangeNumber={() => {
                 setOtpSent(false)
                 setOtp('')

@@ -93,20 +93,35 @@ export function ProfilePage() {
     year: 'numeric',
   })
 
+  // no real source for meesevaId/fscId/mobile once login pulls from the actual Aadhaar API
+  const subtitleParts = [
+    user.meesevaId && `${t('profile.f.meesevaId')} ${user.meesevaId}`,
+    user.fscId && `${t('profile.f.fsc')} ${user.fscId}`,
+    user.mobile,
+  ].filter(Boolean)
+
   return (
     <div id="top">
       <DashboardShell services={services} onShowProfile={() => scrollTo('sec-identity')}>
         <div id="dash-home" className="mx-auto max-w-[1100px] px-5 py-8 sm:px-8">
           {/* profile bar */}
           <div className="flex flex-wrap items-center gap-5 rounded-2xl bg-navy px-6 py-6 text-white">
-            <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-orange text-2xl font-bold text-orange-foreground">
-              {user.initials}
-            </span>
+            {user.photoDataUri ? (
+              <img
+                src={user.photoDataUri}
+                alt=""
+                className="h-16 w-16 shrink-0 rounded-full object-cover"
+              />
+            ) : (
+              <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-orange text-2xl font-bold text-orange-foreground">
+                {user.initials}
+              </span>
+            )}
             <div className="min-w-0 flex-1">
               <h1 className="text-2xl font-extrabold text-white">{user.name}</h1>
-              <p className="mt-0.5 text-[13px] text-white/70">
-                {t('profile.f.meesevaId')} {user.meesevaId} · {t('profile.f.fsc')} {user.fscId} · {user.mobile}
-              </p>
+              {subtitleParts.length > 0 && (
+                <p className="mt-0.5 text-[13px] text-white/70">{subtitleParts.join(' · ')}</p>
+              )}
               <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1 text-[11.5px] font-semibold text-white">
                 <ShieldCheck className="h-3.5 w-3.5" />
                 {user.loggedInWith === 'aadhaar' ? t('profile.loggedInAadhaar') : t('profile.loggedInPassword')}
@@ -128,10 +143,10 @@ export function ProfilePage() {
             <Section id="sec-identity" icon={<IdCard className="h-4.5 w-4.5" />} title={t('profile.section.identity')}>
               <Row label={t('profile.f.name')} value={user.name} tag={t('consent.tag.verified')} />
               <Row label={t('profile.f.dob')} value={dobLabel} tag={t('consent.tag.verified')} />
-              <Row label={t('profile.f.gender')} value={t('profile.gender.male')} />
+              <Row label={t('profile.f.gender')} value={t(`profile.gender.${user.gender}`)} tag={t('consent.tag.verified')} />
               <Row label={t('profile.f.aadhaar')} value={user.aadhaarMasked} tag={t('consent.tag.verified')} />
-              <Row label={t('profile.f.mobile')} value={user.mobile} />
-              <Row label={t('profile.f.address')} value={user.address} />
+              {user.mobile && <Row label={t('profile.f.mobile')} value={user.mobile} />}
+              <Row label={t('profile.f.address')} value={user.address} tag={t('consent.tag.verified')} />
             </Section>
 
             <Section

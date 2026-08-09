@@ -6,6 +6,7 @@ import App from './App.tsx'
 import { LanguageProvider } from '@/lib/i18n'
 import { AccessibilityProvider } from '@/lib/a11y'
 import { SessionProvider } from '@/lib/session'
+import { ToastProvider } from '@/lib/toast'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -13,7 +14,9 @@ createRoot(document.getElementById('root')!).render(
       <LanguageProvider>
         <AccessibilityProvider>
           <SessionProvider>
-            <App />
+            <ToastProvider>
+              <App />
+            </ToastProvider>
           </SessionProvider>
         </AccessibilityProvider>
       </LanguageProvider>

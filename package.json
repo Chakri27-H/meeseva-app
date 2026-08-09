@@ -13,7 +13,9 @@
   },
   "dependencies": {
     "@number-flow/react": "^0.6.2",
+    "axios": "^1.19.0",
     "clsx": "^2.1.1",
+    "fast-xml-parser": "^5.10.1",
     "framer-motion": "^12.43.0",
     "lucide-react": "^1.28.0",
     "react": "^19.2.8",

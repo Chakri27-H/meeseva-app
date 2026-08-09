@@ -11,6 +11,8 @@ export function LoginStep({
   otp,
   setOtp,
   loginError,
+  sending,
+  verifying,
   onChangeNumber,
   onSendOtp,
   onSubmit,
@@ -21,12 +23,17 @@ export function LoginStep({
   otp: string
   setOtp: (v: string) => void
   loginError: string
+  /** awaiting keyGeneration + Generationotp */
+  sending: boolean
+  /** awaiting checkotp */
+  verifying: boolean
   onChangeNumber: () => void
   onSendOtp: () => void
   onSubmit: () => void
 }) {
   const { t } = useLang()
   const aadhaarDigits = aadhaar.replace(/\D/g, '')
+  const busy = sending || verifying
 
   return (
     <div>
@@ -41,7 +48,7 @@ export function LoginStep({
         placeholder={t('login.aadhaar.ph')}
         inputMode="numeric"
         autoComplete="off"
-        disabled={otpSent}
+        disabled={otpSent || busy}
         required
         invalid={Boolean(loginError) && aadhaarDigits.length !== 12}
         onEnter={otpSent ? onSubmit : onSendOtp}
@@ -60,15 +67,25 @@ export function LoginStep({
             placeholder={t('login.otp.ph')}
             inputMode="numeric"
             autoComplete="one-time-code"
+            disabled={verifying}
             required
             invalid={Boolean(loginError) && otp.replace(/\D/g, '').length !== 6}
             onEnter={onSubmit}
           />
           <div className="-mt-1 mb-4 flex flex-wrap items-center justify-between gap-2 text-[12.5px] font-medium">
-            <button type="button" onClick={onChangeNumber} className="text-brand underline-offset-4 hover:underline">
+            <button
+              type="button"
+              onClick={onChangeNumber}
+              disabled={busy}
+              className="text-brand underline-offset-4 hover:underline disabled:opacity-50"
+            >
               {t('login.otp.change')}
             </button>
-            <button type="button" className="text-brand underline-offset-4 hover:underline">
+            <button
+              type="button"
+              disabled={busy}
+              className="text-brand underline-offset-4 hover:underline disabled:opacity-50"
+            >
               {t('login.otp.resend')}
             </button>
           </div>
@@ -80,9 +97,10 @@ export function LoginStep({
       <button
         type="button"
         onClick={otpSent ? onSubmit : onSendOtp}
-        className="mt-1 w-full rounded-lg bg-orange py-3.5 text-[15px] font-semibold text-orange-foreground transition-colors hover:bg-[#d85f22]"
+        disabled={busy}
+        className="mt-1 w-full rounded-lg bg-orange py-3.5 text-[15px] font-semibold text-orange-foreground transition-colors hover:bg-[#d85f22] disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {otpSent ? t('consent.login.btn') : t('login.aadhaar.send')}
+        {sending ? t('login.aadhaar.sending') : verifying ? t('login.otp.verifying') : otpSent ? t('consent.login.btn') : t('login.aadhaar.send')}
       </button>
 
       <div className="mt-4 flex gap-2.5 rounded-lg border border-brand/20 bg-brand-soft px-4 py-3 text-[12.5px] leading-relaxed text-brand">
