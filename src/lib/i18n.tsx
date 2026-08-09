@@ -52,6 +52,14 @@ const UI: Record<Lang, Dict> = {
     'hero.stat.access': 'Portal Access',
     'hero.stat.lang': 'Languages Supported',
 
+    'hero.view.groupLabel': 'Choose hero background',
+    'hero.view.charminar': 'Charminar',
+    'hero.view.hitec': 'HITEC City',
+    'hero.view.family': 'Families We Serve',
+    'hero.video.charminar': 'Charminar monument in Hyderabad',
+    'hero.video.hitec': 'HITEC City skyline in Hyderabad',
+    'hero.image.family': 'An Indian family smiling together in a park',
+
     'centres.eyebrow': 'Where to go in person',
     'centres.title': 'Authorized Service Providers across Telangana.',
     'centres.subtitle':
@@ -270,6 +278,14 @@ const UI: Record<Lang, Dict> = {
     'hero.stat.online': 'నేడు ఆన్‌లైన్‌లో అందుబాటులో',
     'hero.stat.access': 'పోర్టల్ యాక్సెస్',
     'hero.stat.lang': 'మద్దతు గల భాషలు',
+
+    'hero.view.groupLabel': 'హీరో నేపథ్యాన్ని ఎంచుకోండి',
+    'hero.view.charminar': 'చార్మినార్',
+    'hero.view.hitec': 'హైటెక్ సిటీ',
+    'hero.view.family': 'మేము సేవలందించే కుటుంబాలు',
+    'hero.video.charminar': 'హైదరాబాద్‌లోని చార్మినార్ కట్టడం',
+    'hero.video.hitec': 'హైదరాబాద్‌లోని హైటెక్ సిటీ స్కైలైన్',
+    'hero.image.family': 'పార్కులో కలిసి నవ్వుతున్న ఒక భారతీయ కుటుంబం',
 
     'centres.eyebrow': 'నేరుగా ఎక్కడికి వెళ్లాలి',
     'centres.title': 'తెలంగాణ అంతటా అధీకృత సేవా ప్రదాతలు.',

@@ -1,6 +1,6 @@
 const LEADERS = [
   { img: '/images/Revanth reddy.jpg', width: 819, height: 991, roleKey: 'leader.cm.role', nameKey: 'leader.cm.name' },
-  { img: '/images/Sridhar babu.webp', width: 452, height: 678, roleKey: 'leader.it.role', nameKey: 'leader.it.name' },
+  { img: '/images/Sridhar babu.jpeg', width: 924, height: 1280, roleKey: 'leader.it.role', nameKey: 'leader.it.name' },
 ]
 
 type Leader = (typeof LEADERS)[number]

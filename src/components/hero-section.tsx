@@ -1,8 +1,14 @@
+import { useState } from 'react'
 import { Search } from 'lucide-react'
 import { CATALOGUE, STATS } from '@/lib/catalogue'
 import { CATEGORY_ICON, FEATURED } from '@/lib/category-meta'
 import { useLang } from '@/lib/i18n'
+import { cn } from '@/lib/utils'
 import { Reveal } from './reveal'
+
+type HeroView = 'charminar' | 'hitec' | 'family'
+
+const HERO_VIEWS: HeroView[] = ['charminar', 'hitec', 'family']
 
 export function HeroSection({
   onOpenCategory,
@@ -18,6 +24,7 @@ export function HeroSection({
   onExploreAll: () => void
 }) {
   const { t } = useLang()
+  const [heroView, setHeroView] = useState<HeroView>('charminar')
 
   const heroStats: Array<[string, string]> = [
     [`${STATS.total}+`, t('hero.stat.services')],
@@ -30,18 +37,28 @@ export function HeroSection({
   return (
     <>
       <section className="relative flex min-h-[700px] flex-col overflow-hidden bg-brand-deep text-white lg:min-h-[calc(100svh-var(--a11y-bar-h))]">
-        {/* hero video */}
+        {/* hero background: video for the city views, a still photo for "families" */}
         <div className="absolute inset-0">
-          <video
-            className="absolute inset-0 h-full w-full object-cover object-center"
-            src="/images/Charminar hero Video.mp4"
-            poster="/images/hero-telangana.png"
-            autoPlay
-            loop
-            muted
-            playsInline
-            aria-label="Charminar monument in Hyderabad"
-          />
+          {heroView === 'family' ? (
+            <img
+              className="absolute inset-0 h-full w-full object-cover object-center"
+              src="/images/Family Image.png"
+              alt={t('hero.image.family')}
+            />
+          ) : (
+            <video
+              key={heroView}
+              className="absolute inset-0 h-full w-full object-cover object-center"
+              src={heroView === 'charminar' ? '/images/Charminar hero Video.mp4' : '/images/Hi-Tec City.mp4'}
+              poster="/images/hero-telangana.png"
+              preload="metadata"
+              autoPlay
+              loop
+              muted
+              playsInline
+              aria-label={heroView === 'charminar' ? t('hero.video.charminar') : t('hero.video.hitec')}
+            />
+          )}
           <div className="absolute inset-0 bg-black/30" />
           <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/35 to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/25" />
@@ -118,6 +135,30 @@ export function HeroSection({
           </Reveal>
         </div>
       </section>
+
+      {/* hero background toggle */}
+      <div className="mx-auto mt-6 flex max-w-[1440px] justify-center px-5 sm:px-8">
+        <div
+          role="group"
+          aria-label={t('hero.view.groupLabel')}
+          className="inline-flex gap-1 rounded-full border border-border bg-card p-1 shadow-[0_8px_24px_rgba(1,97,59,0.06)]"
+        >
+          {HERO_VIEWS.map((view) => (
+            <button
+              key={view}
+              type="button"
+              aria-pressed={heroView === view}
+              onClick={() => setHeroView(view)}
+              className={cn(
+                'rounded-full px-4 py-2 text-[13px] font-semibold transition-colors',
+                heroView === view ? 'bg-brand text-primary-foreground' : 'text-muted-foreground hover:text-brand',
+              )}
+            >
+              {t(`hero.view.${view}`)} 
+            </button>
+          ))}
+        </div>
+      </div>
 
       {/* quick categories */}
       <div className="mx-auto mt-12 max-w-[1440px] px-5 sm:px-8">

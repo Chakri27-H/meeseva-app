@@ -76,8 +76,9 @@
   /* height of the persistent accessibility bar — headers offset by this */
   --a11y-bar-h: 52px;
 
-  /* the dashboard's own top bar, stacked under the site-wide one */
-  --dash-bar-h: 60px;
+  /* height of the dashboard's mobile menu-toggle row — the mobile nav drawer
+     is pinned to start right below it */
+  --mobile-nav-h: 55px;
 
   /* Font families (loaded via Google Fonts in index.html) */
   --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;

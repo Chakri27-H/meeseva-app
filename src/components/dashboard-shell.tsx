@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import {
   UserRound,
@@ -14,8 +14,9 @@ import { useLang } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
 /**
- * Dashboard chrome: a slim branded top bar and a side nav carrying just the
- * two things the console needs, the citizen's profile and the service list.
+ * Dashboard chrome: a side nav carrying the brand mark and the two things the
+ * console needs, the citizen's profile and the service list. No separate top
+ * bar — the brand mark lives in the sidebar itself, on both mobile and desktop.
  */
 
 export type ServiceItem = {
@@ -29,24 +30,12 @@ export type ServiceItem = {
   liveCount: number
 }
 
-function TopBar() {
-  return (
-    <div className="sticky top-[var(--a11y-bar-h)] z-30 h-[var(--dash-bar-h)] border-b border-white/10 bg-navy">
-      <div className="flex h-full items-center px-4 sm:px-6">
-        <Link to="/" aria-label="MeeSeva home" className="shrink-0">
-          <MeeSevaLogo onLight={false} className="scale-90" />
-        </Link>
-      </div>
-    </div>
-  )
-}
-
 /**
  * The service menu. Entries with something live hand off to the existing
  * MeeSeva portal, which is where those services actually run; the rest are
  * disabled and marked coming soon.
  */
-function ServiceGroup({ services, onNavigate }: { services: ServiceItem[]; onNavigate?: () => void }) {
+function  ServiceGroup({ services, onNavigate }: { services: ServiceItem[]; onNavigate?: () => void }) {
   const { t } = useLang()
   const [open, setOpen] = useState(true)
 
@@ -56,7 +45,7 @@ function ServiceGroup({ services, onNavigate }: { services: ServiceItem[]; onNav
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="flex w-full items-center gap-3 px-5 py-3 text-left text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+        className="flex w-full items-center gap-3 px-4 py-3 text-left text-white/80 transition-colors hover:bg-white/10 hover:text-white"
       >
         <LayoutGrid className="h-4.5 w-4.5 shrink-0" strokeWidth={1.9} />
         <span className="flex-1 text-[14px] font-medium">{t('dash.nav.allServices')}</span>
@@ -67,7 +56,7 @@ function ServiceGroup({ services, onNavigate }: { services: ServiceItem[]; onNav
         <ul className="pb-1">
           {services.map((s) => {
             const Icon = s.icon
-            const row = 'flex w-full items-center gap-2.5 py-2 pl-11 pr-4 text-left text-[13px]'
+            const row = 'flex w-full items-center gap-2.5 py-2 pl-2 pr-4 text-left text-[13px]'
 
             if (!s.href) {
               return (
@@ -122,12 +111,23 @@ export function DashboardShell({
   const { t } = useLang()
   const [menuOpen, setMenuOpen] = useState(false)
 
+  // the mobile drawer needs to know it's on desktop so it doesn't mark itself
+  // inert there — the "lg:" classes make it always-visible at that breakpoint,
+  // regardless of menuOpen, and inert must agree with what's actually on screen
+  const [isDesktop, setIsDesktop] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches,
+  )
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)')
+    const onChange = () => setIsDesktop(mq.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+
   return (
     <div className="min-h-screen bg-muted/40">
-      <TopBar />
-
-      {/* mobile side-nav trigger */}
-      <div className="sticky top-[calc(var(--a11y-bar-h)+var(--dash-bar-h))] z-20 border-b border-border bg-card px-4 py-2 lg:hidden">
+      {/* mobile side-nav trigger: always visible, opens the drawer below it */}
+      <div className="sticky top-[var(--a11y-bar-h)] z-30 flex h-[var(--mobile-nav-h)] items-center border-b border-border bg-card px-4 lg:hidden">
         <button
           type="button"
           onClick={() => setMenuOpen((v) => !v)}
@@ -138,31 +138,63 @@ export function DashboardShell({
         </button>
       </div>
 
+      {/* backdrop: tap outside the mobile drawer to close it; fades with the slide */}
+      <div
+        aria-hidden="true"
+        onClick={() => setMenuOpen(false)}
+        className={cn(
+          'fixed inset-0 top-[calc(var(--a11y-bar-h)+var(--mobile-nav-h))] z-30 bg-black/40 transition-opacity duration-300 ease-out lg:hidden',
+          menuOpen ? 'opacity-100' : 'pointer-events-none opacity-0',
+        )}
+      />
+
       <div className="flex">
-        {/* side nav: fixed column on desktop, disclosure on mobile */}
-        {/* full-height panel: fills the viewport below both bars and stays put
-            while the content scrolls */}
+        {/* side nav: a bounded-height overlay on mobile so opening it scrolls
+            within itself instead of pushing the page content down; a normal
+            sticky column on desktop. Carries the brand mark itself — there's
+            no separate top bar. */}
         <aside
+          inert={!isDesktop && !menuOpen}
           className={cn(
-            'w-full shrink-0 bg-navy',
-            'lg:sticky lg:top-[calc(var(--a11y-bar-h)+var(--dash-bar-h))] lg:block lg:h-[calc(100vh-var(--a11y-bar-h)-var(--dash-bar-h))] lg:w-[230px] lg:overflow-y-auto',
-            menuOpen ? 'block' : 'hidden',
+            'flex w-full shrink-0 flex-col bg-navy transition-transform duration-300 ease-out',
+            'fixed inset-x-0 top-[calc(var(--a11y-bar-h)+var(--mobile-nav-h))] z-40 max-h-[calc(100vh-var(--a11y-bar-h)-var(--mobile-nav-h))]',
+            menuOpen ? 'translate-x-0' : '-translate-x-full',
+            'lg:sticky lg:inset-auto lg:top-[var(--a11y-bar-h)] lg:z-auto lg:h-[calc(100vh-var(--a11y-bar-h))] lg:max-h-none lg:w-[260px] lg:translate-x-0',
           )}
         >
-          <nav aria-label={t('dash.sidebarLabel')} className="flex flex-col py-2">
-            <button
-              type="button"
-              onClick={() => {
-                onShowProfile()
-                setMenuOpen(false)
-              }}
-              className="flex w-full items-center gap-3 bg-white/12 px-5 py-3 text-left text-white transition-colors hover:bg-white/15"
-            >
-              <UserRound className="h-4.5 w-4.5 shrink-0" strokeWidth={1.9} />
-              <span className="flex-1 text-[14px] font-medium">{t('dash.nav.profile')}</span>
-            </button>
+          <nav aria-label={t('dash.sidebarLabel')} className="flex min-h-0 flex-1 flex-col">
+            {/* pinned header: brand mark + profile stay put while the service list scrolls
+                (it's a plain flex sibling outside the scroll container below, not sticky) */}
+            <div className="shrink-0 py-2">
+              <Link to="/" aria-label="MeeSeva home" className="flex items-center px-4 py-4">
+                <MeeSevaLogo onLight={false} className="scale-90" />
+              </Link>
 
-            <ServiceGroup services={services} onNavigate={() => setMenuOpen(false)} />
+              <button
+                type="button"
+                onClick={() => {
+                  onShowProfile()
+                  setMenuOpen(false)
+                }}
+                className="flex w-full items-center gap-3 border-t border-white/10 bg-white/12 px-4 py-3 text-left text-white transition-colors hover:bg-white/15"
+              >
+                <UserRound className="h-4.5 w-4.5 shrink-0" strokeWidth={1.9} />
+                <span className="flex-1 text-[14px] font-medium">{t('dash.nav.profile')}</span>
+              </button>
+            </div>
+
+            {/* only this part scrolls once the service list outgrows the available height */}
+            <div
+              className={cn(
+                'min-h-0 flex-1 overflow-y-auto pb-2',
+                // custom scrollbar: thin, translucent, matches the dark sidebar instead of the browser default
+                '[scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.25)_transparent]',
+                '[&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent',
+                '[&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-white/25 [&::-webkit-scrollbar-thumb:hover]:bg-white/40',
+              )}
+            >
+              <ServiceGroup services={services} onNavigate={() => setMenuOpen(false)} />
+            </div>
           </nav>
         </aside>
 
