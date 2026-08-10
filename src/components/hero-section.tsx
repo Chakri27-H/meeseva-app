@@ -24,10 +24,10 @@ export function HeroSection({
   onExploreAll: () => void
 }) {
   const { t } = useLang()
-  const [heroView, setHeroView] = useState<HeroView>('charminar')
+  const [heroView, setHeroView] = useState<HeroView>('family')
 
   const heroStats: Array<[string, string]> = [
-    [`${STATS.total}+`, t('hero.stat.services')],
+    [`390+`, t('hero.stat.services')],
     [String(CATALOGUE.length), t('hero.stat.stages')],
     [`${STATS.avail}`, t('hero.stat.online')],
     ['24×7', t('hero.stat.access')],
@@ -99,7 +99,7 @@ export function HeroSection({
               />
               <button
                 type="submit"
-                className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-orange px-5 py-2.5 text-sm font-semibold text-orange-foreground transition-colors hover:bg-[#d85f22]"
+                className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-orange px-5 py-2.5 text-sm font-semibold text-orange-foreground transition-colors cursor-pointer hover:bg-[#d85f22]"
               >
                 <Search className="h-4 w-4" />
                 <span className="hidden sm:inline">{t('hero.searchBtn')}</span>
@@ -113,7 +113,7 @@ export function HeroSection({
               <button
                 type="button"
                 onClick={onExploreAll}
-                className="rounded-lg bg-white px-6 py-3 text-sm font-semibold text-ink transition-all hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(0,0,0,0.25)]"
+                className="rounded-lg bg-white px-6 py-3 text-sm font-semibold text-ink transition-all cursor-pointer hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(0,0,0,0.25)]"
               >
                 {t('hero.exploreAll')}
               </button>
@@ -137,7 +137,7 @@ export function HeroSection({
       </section>
 
       {/* hero background toggle */}
-      <div className="mx-auto mt-6 flex max-w-[1440px] justify-center px-5 sm:px-8">
+      {/* <div className="mx-auto mt-6 flex max-w-[1440px] justify-center px-5 sm:px-8">
         <div
           role="group"
           aria-label={t('hero.view.groupLabel')}
@@ -158,7 +158,7 @@ export function HeroSection({
             </button>
           ))}
         </div>
-      </div>
+      </div> */}
 
       {/* quick categories */}
       <div className="mx-auto mt-12 max-w-[1440px] px-5 sm:px-8">
@@ -173,7 +173,7 @@ export function HeroSection({
                   key={id}
                   type="button"
                   onClick={() => onOpenCategory(id)}
-                  className="group border-b border-r border-border px-4 py-9 text-center transition-colors last:border-r-0 hover:bg-brand-soft"
+                  className="group border-b border-r border-border px-4 py-9 cursor-pointer text-center transition-colors last:border-r-0 hover:bg-brand-soft"
                 >
                   <span className="mb-4 grid h-12 place-items-center">
                     <Icon
@@ -199,7 +199,7 @@ export function HeroSection({
             <button
               type="button"
               onClick={onExploreAll}
-              className="rounded-md bg-white px-6 py-3 text-sm font-semibold text-orange transition-transform hover:-translate-y-0.5 hover:shadow-[0_12px_26px_rgba(0,0,0,0.18)]"
+              className="rounded-md bg-white px-6 py-3 text-sm font-semibold text-orange transition-transform cursor-pointer hover:-translate-y-0.5 hover:shadow-[0_12px_26px_rgba(0,0,0,0.18)]"
             >
               {t('hero.exploreAll')}
             </button>

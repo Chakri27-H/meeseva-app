@@ -23,16 +23,16 @@ export function CategoryDetail({
         <button
           type="button"
           onClick={onGoHome}
-          className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold text-navy shadow-[0_2px_10px_rgba(1,97,59,0.05)] transition-all hover:-translate-x-0.5 hover:border-brand hover:text-brand"
+          className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold text-navy shadow-[0_2px_10px_rgba(1,97,59,0.05)] transition-all hover:-translate-x-0.5 hover:border-brand hover:text-brand"
         >
           <ArrowLeft className="h-4 w-4" /> {t('cat.backHome')}
         </button>
         <span className="text-[13px] text-muted-foreground">
-          <button type="button" onClick={onGoHome} className="font-medium text-orange hover:underline">
+          <button type="button" onClick={onGoHome} className="cursor-pointer font-medium text-orange hover:underline">
             {t('nav.home')}
           </button>{' '}
           ›{' '}
-          <button type="button" onClick={onGoHome} className="font-medium text-orange hover:underline">
+          <button type="button" onClick={onGoHome} className="cursor-pointer font-medium text-orange hover:underline">
             {t('nav.lifeServices')}
           </button>{' '}
           › <span className="text-ink">{category.id}. {catName(lang, category.id, category.name)}</span>
@@ -98,7 +98,7 @@ export function CategoryDetail({
                     disabled={!isLive(it)}
                     onClick={() => onOpenConsent(it.event)}
                     title={isLive(it) ? undefined : t('band.soon.title')}
-                    className="group flex h-full w-full flex-col rounded-2xl border border-border bg-card p-5 text-left transition-all enabled:hover:-translate-y-0.5 enabled:hover:border-brand enabled:hover:shadow-[0_12px_30px_rgba(1,97,59,0.10)] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="group flex h-full w-full flex-col rounded-2xl border border-border bg-card p-5 text-left transition-all enabled:cursor-pointer enabled:hover:-translate-y-0.5 enabled:hover:border-brand enabled:hover:shadow-[0_12px_30px_rgba(1,97,59,0.10)] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {/* top row: number + status */}
                     <div className="mb-3 flex items-center justify-between gap-3">
@@ -146,7 +146,7 @@ export function CategoryDetail({
         <button
           type="button"
           onClick={onGoHome}
-          className="inline-flex items-center gap-2 rounded-md bg-navy px-7 py-3.5 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-brand-deep"
+          className="inline-flex cursor-pointer items-center gap-2 rounded-md bg-navy px-7 py-3.5 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-brand-deep"
         >
           <ArrowLeft className="h-4 w-4" /> {t('cat.back')}
         </button>

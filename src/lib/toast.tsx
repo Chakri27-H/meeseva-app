@@ -69,7 +69,7 @@ export function ToastHost() {
               type="button"
               onClick={() => ctx.dismiss(t.id)}
               aria-label="Dismiss"
-              className="shrink-0 opacity-60 transition-opacity hover:opacity-100"
+              className="shrink-0 cursor-pointer opacity-60 transition-opacity hover:opacity-100"
             >
               <X className="h-3.5 w-3.5" />
             </button>

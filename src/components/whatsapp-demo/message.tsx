@@ -85,7 +85,7 @@ export function Message({
                 type="button"
                 disabled={!active}
                 onClick={() => onAct(b.act, b.label)}
-                className="block w-full border-b border-[#e9edef] py-2.5 text-center text-[13.5px] font-medium text-[#00a5f4] transition-colors last:border-0 enabled:hover:bg-[#f5f6f6] disabled:opacity-45"
+                className="block w-full border-b border-[#e9edef] py-2.5 text-center text-[13.5px] font-medium text-[#00a5f4] transition-colors last:border-0 enabled:cursor-pointer enabled:hover:bg-[#f5f6f6] disabled:opacity-45"
               >
                 {b.label}
               </button>
@@ -152,7 +152,7 @@ export function Message({
               type="button"
               disabled={!active}
               onClick={() => onAct(b.act, b.label)}
-              className="block w-full border-b border-[#e9edef] py-2.5 text-center text-[13.5px] font-medium text-[#00a5f4] transition-colors last:border-0 enabled:hover:bg-[#f5f6f6] disabled:opacity-45"
+              className="block w-full border-b border-[#e9edef] py-2.5 text-center text-[13.5px] font-medium text-[#00a5f4] transition-colors last:border-0 enabled:cursor-pointer enabled:hover:bg-[#f5f6f6] disabled:opacity-45"
             >
               {b.label}
             </button>
@@ -169,7 +169,7 @@ export function Message({
               type="button"
               disabled={!active}
               onClick={() => onAct(c.act, c.label)}
-              className="rounded-full border border-[#008069] px-3 py-1.5 text-[12.5px] font-semibold text-[#008069] transition-colors enabled:hover:bg-[#008069] enabled:hover:text-white disabled:opacity-45"
+              className="rounded-full border border-[#008069] px-3 py-1.5 text-[12.5px] font-semibold text-[#008069] transition-colors enabled:cursor-pointer enabled:hover:bg-[#008069] enabled:hover:text-white disabled:opacity-45"
             >
               {c.label}
             </button>

@@ -9,7 +9,7 @@ function dobToIso(dob: string): string {
 }
 
 /** "940695245439" → "XXXX XXXX 5439" — the full number is never kept past this call. */
-function maskAadhaar(uid: string): string {
+export function maskAadhaar(uid: string): string {
   const digits = uid.replace(/\D/g, '')
   const last4 = digits.slice(-4)
   return `XXXX XXXX ${last4}`

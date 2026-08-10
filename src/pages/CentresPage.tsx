@@ -92,7 +92,7 @@ export function CentresPage() {
                     type="button"
                     onClick={() => setQuery('')}
                     aria-label={t('centres.clear')}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-brand"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-brand cursor-pointer"
                   >
                     <X className="h-4.5 w-4.5" />
                   </button>

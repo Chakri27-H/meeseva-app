@@ -79,7 +79,7 @@ export function SiteHeader({
             <button
               type="button"
               onClick={onOpenConsent}
-              className="hidden items-center gap-2 whitespace-nowrap rounded-md bg-orange px-5 py-2.5 text-sm font-semibold text-orange-foreground transition-all hover:bg-[#d85f22] hover:shadow-[0_10px_24px_rgba(234,106,42,0.28)] md:inline-flex"
+              className="hidden cursor-pointer items-center gap-2 whitespace-nowrap rounded-md bg-orange px-5 py-2.5 text-sm font-semibold text-orange-foreground transition-all hover:bg-[#d85f22] hover:shadow-[0_10px_24px_rgba(234,106,42,0.28)] md:inline-flex"
             >
               <CircleUserRound className="h-4.5 w-4.5" strokeWidth={2} /> {t('cta.login')}
             </button>
@@ -88,7 +88,7 @@ export function SiteHeader({
             type="button"
             aria-label="Toggle menu"
             onClick={() => setOpen((v) => !v)}
-            className={cn('grid place-items-center xl:hidden', overlay ? 'text-white' : 'text-navy')}
+            className={cn('grid cursor-pointer place-items-center xl:hidden', overlay ? 'text-white' : 'text-navy')}
           >
             {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>

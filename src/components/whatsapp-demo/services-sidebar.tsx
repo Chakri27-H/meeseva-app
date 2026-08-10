@@ -22,7 +22,7 @@ export function ServicesSidebar({ onAction }: { onAction: (act: string, label: s
                   key={item.act}
                   type="button"
                   onClick={() => onAction(item.act, `${item.emoji} ${item.label}`)}
-                  className="flex items-center gap-2.5 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-left text-[13px] font-medium transition-colors hover:border-white/25 hover:bg-white/10"
+                  className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-left text-[13px] font-medium transition-colors hover:border-white/25 hover:bg-white/10"
                 >
                   <span className="text-[15px]">{item.emoji}</span>
                   <span className="flex-1">{item.label}</span>

@@ -131,7 +131,7 @@ function SortableHeader({
         type="button"
         onClick={onClick}
         className={cn(
-          'inline-flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-wider transition-colors hover:text-brand',
+          'inline-flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-wider transition-colors cursor-pointer hover:text-brand',
           align === 'right' && 'flex-row-reverse',
           active ? 'text-brand' : 'text-muted-foreground',
         )}

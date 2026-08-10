@@ -77,14 +77,14 @@ export function LoginStep({
               type="button"
               onClick={onChangeNumber}
               disabled={busy}
-              className="text-brand underline-offset-4 hover:underline disabled:opacity-50"
+              className="cursor-pointer text-brand underline-offset-4 hover:underline disabled:cursor-not-allowed disabled:opacity-50"
             >
               {t('login.otp.change')}
             </button>
             <button
               type="button"
               disabled={busy}
-              className="text-brand underline-offset-4 hover:underline disabled:opacity-50"
+              className="cursor-pointer text-brand underline-offset-4 hover:underline disabled:cursor-not-allowed disabled:opacity-50"
             >
               {t('login.otp.resend')}
             </button>
@@ -98,7 +98,7 @@ export function LoginStep({
         type="button"
         onClick={otpSent ? onSubmit : onSendOtp}
         disabled={busy}
-        className="mt-1 w-full rounded-lg bg-orange py-3.5 text-[15px] font-semibold text-orange-foreground transition-colors hover:bg-[#d85f22] disabled:cursor-not-allowed disabled:opacity-60"
+        className="mt-1 w-full cursor-pointer rounded-lg bg-orange py-3.5 text-[15px] font-semibold text-orange-foreground transition-colors hover:bg-[#d85f22] disabled:cursor-not-allowed disabled:opacity-60"
       >
         {sending ? t('login.aadhaar.sending') : verifying ? t('login.otp.verifying') : otpSent ? t('consent.login.btn') : t('login.aadhaar.send')}
       </button>

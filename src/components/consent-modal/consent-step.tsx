@@ -45,7 +45,7 @@ export function ConsentStep({
       <button
         type="button"
         onClick={onContinue}
-        className="mt-4 w-full rounded-lg bg-orange py-3.5 text-[15px] font-semibold text-orange-foreground transition-colors hover:bg-[#d85f22]"
+        className="mt-4 w-full cursor-pointer rounded-lg bg-orange py-3.5 text-[15px] font-semibold text-orange-foreground transition-colors hover:bg-[#d85f22]"
       >
         {t('consent.consent.btn')}
       </button>

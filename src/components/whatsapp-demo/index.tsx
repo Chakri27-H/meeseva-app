@@ -223,7 +223,7 @@ export function WhatsAppDemo() {
                 <button
                   type="button"
                   onClick={restart}
-                  className="flex shrink-0 items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-[11.5px] font-semibold transition-colors hover:bg-white/25"
+                  className="flex shrink-0 cursor-pointer items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-[11.5px] font-semibold transition-colors hover:bg-white/25"
                 >
                   <RotateCcw className="h-3 w-3" /> Restart
                 </button>
@@ -275,7 +275,7 @@ export function WhatsAppDemo() {
                 type="submit"
                 disabled={typing || !draft.trim()}
                 aria-label="Send message"
-                className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#008069] text-white shadow-sm transition-opacity disabled:opacity-60"
+                className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full bg-[#008069] text-white shadow-sm transition-opacity disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <SendHorizontal className="h-5 w-5" />
               </button>

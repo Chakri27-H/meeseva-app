@@ -41,7 +41,7 @@ export function FamilyRow({ member, onRemove }: { member: FamilyMember; onRemove
           type="button"
           onClick={onRemove}
           aria-label={`${t('fsc.remove')} ${member.name}`}
-          className="text-muted-foreground transition-colors hover:text-destructive"
+          className="cursor-pointer text-muted-foreground transition-colors hover:text-destructive"
         >
           <Trash2 className="h-4.5 w-4.5" />
         </button>

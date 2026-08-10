@@ -66,7 +66,7 @@ export function SiteFooter({ onGoHome }: { onGoHome: () => void }) {
                       key={k}
                       type="button"
                       onClick={onGoHome}
-                      className="block py-1.5 text-left transition-colors hover:text-white"
+                      className="block cursor-pointer py-1.5 text-left transition-colors hover:text-white"
                     >
                       {t(k)}
                     </button>

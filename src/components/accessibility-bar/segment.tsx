@@ -26,7 +26,7 @@ export function Segment({
       aria-label={title}
       aria-pressed={active}
       className={cn(
-        'inline-flex h-7 min-w-[28px] items-center justify-center rounded px-2 font-medium leading-none transition-colors sm:px-2.5',
+        'inline-flex h-7 min-w-[28px] cursor-pointer items-center justify-center rounded px-2 font-medium leading-none transition-colors sm:px-2.5',
         'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
         active ? 'bg-white text-brand-deep' : 'text-white/80 hover:bg-white/15 hover:text-white',
         className,

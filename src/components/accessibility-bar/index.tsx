@@ -34,7 +34,7 @@ function ThemeToggle({
       aria-label={switchLabel}
       title={label}
       onClick={onToggle}
-      className="relative inline-flex h-7 w-[50px] shrink-0 items-center rounded-full bg-white/90 p-[3px] transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+      className="relative inline-flex h-7 w-[50px] shrink-0 cursor-pointer items-center rounded-full bg-white/90 p-[3px] transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
     >
       {/* knob: starts over the sun, slides one cell (22px) to sit over the moon */}
       <span

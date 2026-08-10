@@ -92,7 +92,7 @@ export function DoneStep({ service, onClose }: { service: string; onClose: () =>
         <button
           type="button"
           onClick={onClose}
-          className="mt-2.5 w-full rounded-lg border-[1.5px] border-border py-3.5 text-[15px] font-semibold text-ink transition-colors hover:border-brand hover:text-brand"
+          className="mt-2.5 w-full cursor-pointer rounded-lg border-[1.5px] border-border py-3.5 text-[15px] font-semibold text-ink transition-colors hover:border-brand hover:text-brand"
         >
           {t('consent.done.continue')}
         </button>

@@ -61,7 +61,7 @@ export function MobileMenu({
                 type="button"
                 onClick={() => setServicesOpen((v) => !v)}
                 aria-expanded={servicesOpen}
-                className={cn(rowClass, 'w-full border-0 text-left')}
+                className={cn(rowClass, 'w-full cursor-pointer border-0 text-left')}
               >
                 {t(item.key)}
                 <ChevronDown
@@ -106,7 +106,7 @@ export function MobileMenu({
               onClose()
               onOpenConsent?.()
             }}
-            className="mt-3 flex items-center justify-center gap-2 whitespace-nowrap rounded-md bg-orange px-5 py-2.5 text-sm font-semibold text-orange-foreground"
+            className="mt-3 flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-md bg-orange px-5 py-2.5 text-sm font-semibold text-orange-foreground"
           >
             <CircleUserRound className="h-4.5 w-4.5" strokeWidth={2} /> {t('cta.login')}
           </button>

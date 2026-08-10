@@ -8,6 +8,7 @@ import { LeaderSection } from '@/components/leader-section'
 import { SiteFooter } from '@/components/site-footer'
 import { CategoryDetail } from '@/components/category-detail'
 import { ConsentModal } from '@/components/consent-modal'
+import { ScrollDownButton } from '@/components/scroll-down-button'
 
 export function LandingPage() {
   const [activeCategory, setActiveCategory] = useState<string | null>(null)
@@ -78,6 +79,7 @@ export function LandingPage() {
           />
           <Stats />
           <LeaderSection />
+          <ScrollDownButton targetId="allcats" />
         </main>
       )}
 

@@ -45,7 +45,7 @@ function  ServiceGroup({ services, onNavigate }: { services: ServiceItem[]; onNa
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="flex w-full items-center gap-3 px-4 py-3 text-left text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+        className="flex w-full items-center gap-3 px-4 py-3 text-left text-white/80 transition-colors cursor-pointer hover:bg-white/10 hover:text-white"
       >
         <LayoutGrid className="h-4.5 w-4.5 shrink-0" strokeWidth={1.9} />
         <span className="flex-1 text-[14px] font-medium">{t('dash.nav.allServices')}</span>
@@ -132,7 +132,7 @@ export function DashboardShell({
           type="button"
           onClick={() => setMenuOpen((v) => !v)}
           aria-expanded={menuOpen}
-          className="inline-flex items-center gap-2 rounded-md border border-border px-3 py-2 text-[13px] font-semibold text-navy"
+          className="inline-flex items-center gap-2 rounded-md border border-border px-3 py-2 text-[13px] font-semibold text-navy cursor-pointer"
         >
           {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />} {t('dash.menu')}
         </button>
@@ -143,7 +143,7 @@ export function DashboardShell({
         aria-hidden="true"
         onClick={() => setMenuOpen(false)}
         className={cn(
-          'fixed inset-0 top-[calc(var(--a11y-bar-h)+var(--mobile-nav-h))] z-30 bg-black/40 transition-opacity duration-300 ease-out lg:hidden',
+          'fixed inset-0 top-[calc(var(--a11y-bar-h)+var(--mobile-nav-h))] z-30 cursor-pointer bg-black/40 transition-opacity duration-300 ease-out lg:hidden',
           menuOpen ? 'opacity-100' : 'pointer-events-none opacity-0',
         )}
       />
@@ -176,7 +176,7 @@ export function DashboardShell({
                   onShowProfile()
                   setMenuOpen(false)
                 }}
-                className="flex w-full items-center gap-3 border-t border-white/10 bg-white/12 px-4 py-3 text-left text-white transition-colors hover:bg-white/15"
+                className="flex w-full items-center gap-3 border-t border-white/10 bg-white/12 px-4 py-3 text-left text-white transition-colors cursor-pointer hover:bg-white/15"
               >
                 <UserRound className="h-4.5 w-4.5 shrink-0" strokeWidth={1.9} />
                 <span className="flex-1 text-[14px] font-medium">{t('dash.nav.profile')}</span>

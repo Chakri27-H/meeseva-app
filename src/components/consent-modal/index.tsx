@@ -149,7 +149,7 @@ export function ConsentModal({ open, service, onClose }: { open: boolean; servic
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(1,30,20,0.62)] p-5 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex cursor-pointer items-center justify-center bg-[rgba(1,30,20,0.62)] p-5 backdrop-blur-sm"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -158,7 +158,7 @@ export function ConsentModal({ open, service, onClose }: { open: boolean; servic
       <div
         ref={cardRef}
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[90vh] w-full max-w-[540px] overflow-auto rounded-2xl bg-card shadow-[0_40px_90px_rgba(0,0,0,0.45)]"
+        className="max-h-[90vh] w-full max-w-[540px] cursor-auto overflow-auto rounded-2xl bg-card shadow-[0_40px_90px_rgba(0,0,0,0.45)]"
         style={{ animation: 'meeseva-fade-up 0.32s cubic-bezier(0.22,1,0.36,1)' }}
       >
         <div className="sticky top-0 z-10 flex items-center justify-between bg-navy px-7 py-5 text-white">
@@ -167,7 +167,7 @@ export function ConsentModal({ open, service, onClose }: { open: boolean; servic
             type="button"
             onClick={onClose}
             aria-label={t('consent.close')}
-            className="text-2xl leading-none opacity-85 transition-all hover:rotate-90 hover:opacity-100"
+            className="cursor-pointer text-2xl leading-none opacity-85 transition-all hover:rotate-90 hover:opacity-100"
           >
             <X className="h-6 w-6" />
           </button>

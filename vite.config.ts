@@ -23,6 +23,16 @@ export default defineConfig({
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/gov-api/, ''),
       },
+      // Certificate-status-by-Aadhaar API lives on a different subdomain
+      // (ts.meeseva.telangana.gov.in), so it needs its own proxy entry. Prefix
+      // must NOT start with "/gov-api" — Vite's proxy matches by prefix, and
+      // "/gov-api-ts".startsWith("/gov-api") would otherwise steal these
+      // requests into the rule above and send them to the wrong host.
+      '/ts-gov-api': {
+        target: 'https://ts.meeseva.telangana.gov.in',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/ts-gov-api/, ''),
+      },
     },
   },
 })

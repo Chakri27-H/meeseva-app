@@ -80,7 +80,7 @@ export const CatalogueSection = forwardRef<
                       disabled={!isLive(i)}
                       onClick={() => onOpenConsent(i.event)}
                       title={isLive(i) ? undefined : t('band.soon.title')}
-                      className="group flex items-start gap-4 rounded-xl border border-border bg-card px-5 py-4 text-left transition-all enabled:hover:translate-x-0.5 enabled:hover:border-brand enabled:hover:shadow-[0_4px_16px_rgba(1,97,59,0.06)] disabled:cursor-not-allowed disabled:opacity-60"
+                      className="group flex items-start gap-4 rounded-xl border border-border bg-card px-5 py-4 text-left transition-all enabled:cursor-pointer enabled:hover:translate-x-0.5 enabled:hover:border-brand enabled:hover:shadow-[0_4px_16px_rgba(1,97,59,0.06)] disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand-soft text-brand">
                         <Icon className="h-5 w-5" strokeWidth={1.7} />
@@ -116,7 +116,7 @@ export const CatalogueSection = forwardRef<
                   <button
                     type="button"
                     onClick={() => onOpenCategory(c.id)}
-                    className="group flex h-full w-full flex-col rounded-xl border border-border bg-card p-6 text-left transition-all hover:-translate-y-1 hover:border-brand hover:shadow-[0_16px_50px_rgba(1,97,59,0.1)]"
+                    className="group flex h-full w-full flex-col rounded-xl border border-border bg-card p-6 text-left transition-all cursor-pointer hover:-translate-y-1 hover:border-brand hover:shadow-[0_16px_50px_rgba(1,97,59,0.1)]"
                   >
                     <span className="mb-3 grid h-12 w-12 place-items-center rounded-xl bg-brand-soft text-brand transition-colors group-hover:bg-brand group-hover:text-primary-foreground">
                       <Icon className="h-6 w-6" strokeWidth={1.6} />

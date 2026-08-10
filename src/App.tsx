@@ -3,6 +3,7 @@ import { Routes, Route, useLocation } from 'react-router-dom'
 import { LandingPage } from '@/pages/LandingPage'
 import { WhatsAppPage } from '@/pages/WhatsAppPage'
 import { ProfilePage } from '@/pages/ProfilePage'
+import { ProfileCheckPage } from '@/pages/ProfileCheckPage'
 import { CentresPage } from '@/pages/CentresPage'
 import { AccessibilityBar } from '@/components/accessibility-bar'
 import { ToastHost } from '@/lib/toast'
@@ -43,6 +44,9 @@ function App() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/whatsapp" element={<WhatsAppPage />} />
         <Route path="/profile" element={<ProfilePage />} />
+
+        {/* check profile api my side*/}
+        {/* <Route path="/profile/check" element={<ProfileCheckPage />} /> */}
         <Route path="/centres" element={<CentresPage />} />
       </Routes>
     </>
