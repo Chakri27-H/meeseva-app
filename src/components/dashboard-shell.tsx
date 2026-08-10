@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import {
   UserRound,
@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { MeeSevaLogo } from './meeseva-logo'
 import { useLang } from '@/lib/i18n'
+import { useFocusTrap } from '@/lib/use-focus-trap'
 import { cn } from '@/lib/utils'
 
 /**
@@ -110,6 +111,7 @@ export function DashboardShell({
 }) {
   const { t } = useLang()
   const [menuOpen, setMenuOpen] = useState(false)
+  const asideRef = useRef<HTMLElement>(null)
 
   // the mobile drawer needs to know it's on desktop so it doesn't mark itself
   // inert there — the "lg:" classes make it always-visible at that breakpoint,
@@ -124,10 +126,35 @@ export function DashboardShell({
     return () => mq.removeEventListener('change', onChange)
   }, [])
 
+  // only a real overlay/dialog on mobile while open — on desktop this same
+  // <aside> is a plain static sidebar, not something to trap focus in or lock
+  // scroll for
+  const drawerActive = !isDesktop && menuOpen
+
+  useFocusTrap(asideRef, drawerActive)
+
+  useEffect(() => {
+    if (!drawerActive) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [drawerActive])
+
+  useEffect(() => {
+    if (!drawerActive) return
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = prevOverflow
+    }
+  }, [drawerActive])
+
   return (
-    <div className="min-h-screen bg-muted/40">
+    <div className="flex h-[calc(100vh-var(--a11y-bar-h))] flex-col overflow-hidden bg-muted/40">
       {/* mobile side-nav trigger: always visible, opens the drawer below it */}
-      <div className="sticky top-[var(--a11y-bar-h)] z-30 flex h-[var(--mobile-nav-h)] items-center border-b border-border bg-card px-4 lg:hidden">
+      <div className="z-30 flex h-[var(--mobile-nav-h)] shrink-0 items-center border-b border-border bg-card px-4 lg:hidden">
         <button
           type="button"
           onClick={() => setMenuOpen((v) => !v)}
@@ -148,18 +175,23 @@ export function DashboardShell({
         )}
       />
 
-      <div className="flex">
+      <div className="flex min-h-0 flex-1">
         {/* side nav: a bounded-height overlay on mobile so opening it scrolls
-            within itself instead of pushing the page content down; a normal
-            sticky column on desktop. Carries the brand mark itself — there's
-            no separate top bar. */}
+            within itself instead of pushing the page content down; a fixed,
+            never-scrolls column on desktop — only the service list inside it
+            (and <main>, separately) ever scroll. Carries the brand mark
+            itself — there's no separate top bar. */}
         <aside
+          ref={asideRef}
           inert={!isDesktop && !menuOpen}
+          role={drawerActive ? 'dialog' : undefined}
+          aria-modal={drawerActive || undefined}
+          aria-label={drawerActive ? t('dash.sidebarLabel') : undefined}
           className={cn(
             'flex w-full shrink-0 flex-col bg-navy transition-transform duration-300 ease-out',
             'fixed inset-x-0 top-[calc(var(--a11y-bar-h)+var(--mobile-nav-h))] z-40 max-h-[calc(100vh-var(--a11y-bar-h)-var(--mobile-nav-h))]',
             menuOpen ? 'translate-x-0' : '-translate-x-full',
-            'lg:sticky lg:inset-auto lg:top-[var(--a11y-bar-h)] lg:z-auto lg:h-[calc(100vh-var(--a11y-bar-h))] lg:max-h-none lg:w-[260px] lg:translate-x-0',
+            'lg:static lg:h-auto lg:max-h-none lg:w-[260px] lg:translate-x-0',
           )}
         >
           <nav aria-label={t('dash.sidebarLabel')} className="flex min-h-0 flex-1 flex-col">
@@ -198,7 +230,7 @@ export function DashboardShell({
           </nav>
         </aside>
 
-        <main id="main-content" tabIndex={-1} className="min-w-0 flex-1">
+        <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 overflow-y-auto">
           {children}
         </main>
       </div>

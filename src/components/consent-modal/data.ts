@@ -12,3 +12,7 @@ export function formatAadhaar(raw: string) {
   const digits = raw.replace(/\D/g, '').slice(0, 12)
   return digits.replace(/(.{4})/g, '$1 ').trim()
 }
+
+/** Shared `<select>` styling — matches TextField's input so the two sit consistently in a form. */
+export const SELECT_CLASS =
+  'w-full rounded-lg border-[1.5px] border-border px-4 py-3.5 text-[15px] text-ink outline-none transition-all focus:border-brand focus:shadow-[0_0_0_3px_var(--brand-soft)] disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground'

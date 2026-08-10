@@ -50,6 +50,7 @@ export function LoginStep({
         autoComplete="off"
         disabled={otpSent || busy}
         required
+        autoFocus
         invalid={Boolean(loginError) && aadhaarDigits.length !== 12}
         onEnter={otpSent ? onSubmit : onSendOtp}
       />
@@ -69,6 +70,7 @@ export function LoginStep({
             autoComplete="one-time-code"
             disabled={verifying}
             required
+            autoFocus
             invalid={Boolean(loginError) && otp.replace(/\D/g, '').length !== 6}
             onEnter={onSubmit}
           />

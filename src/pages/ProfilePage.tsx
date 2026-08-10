@@ -1,16 +1,18 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowLeft, Users, IdCard, ScrollText, Receipt, ShieldCheck, KeyRound, LogOut } from 'lucide-react'
+import { ArrowLeft, Users, IdCard, ScrollText, ShieldCheck, KeyRound, LogOut } from 'lucide-react'
 import { CATALOGUE, bandCount } from '@/lib/catalogue'
 import { CATEGORY_ICON } from '@/lib/category-meta'
 import { useLang, catName } from '@/lib/i18n'
-import { useSession } from '@/lib/session'
+import { useSession, type CertHit } from '@/lib/session'
 import { SiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/site-footer'
 import { DashboardShell } from '@/components/dashboard-shell'
 import { Section } from '@/components/profile/section'
 import { Row } from '@/components/profile/row'
-import { FamilyRow } from '@/components/profile/family-row'
+import { FamilyLookupCard } from '@/components/profile/family-lookup-card'
+import { CertificateRow } from '@/components/profile/certificate-row'
+import { CertificatePreviewModal } from '@/components/profile/certificate-preview-modal'
 
 /**
  * Where a live service hands off. Give a life stage its own deep link here once
@@ -22,22 +24,11 @@ function scrollTo(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
-const CERTIFICATES = [
-  { label: 'consent.done.caste', value: 'BC-D · 2019' },
-  { label: 'consent.done.income', value: '₹1,80,000 · 2025' },
-  { label: 'consent.item2.t', value: 'Residence · 2021' },
-]
-
-const APPLICATIONS = [
-  { label: 'Income certificate renewal', value: '12 Mar 2025 · ₹45' },
-  { label: 'Pattadhar passbook correction', value: '02 Nov 2024 · ₹35' },
-  { label: 'Caste certificate (duplicate)', value: '18 Jun 2024 · ₹45' },
-]
-
 export function ProfilePage() {
   const { t, lang } = useLang()
-  const { user, family, logout, removeFamilyMember } = useSession()
+  const { user, logout, familyMembers, certHits } = useSession()
   const navigate = useNavigate()
+  const [previewHit, setPreviewHit] = useState<CertHit | null>(null)
 
   /* One entry per life stage, live-ness taken straight from the catalogue, so
      the sidebar tracks the confirmed live list without a second hand-kept map. */
@@ -93,6 +84,10 @@ export function ProfilePage() {
     year: 'numeric',
   })
 
+  // drives both whether the certificates card renders and whether identity
+  // shares a 2-up row with it or takes the full width on its own
+  const hasCertHits = certHits !== null && certHits.length > 0
+
   // no real source for meesevaId/fscId/mobile once login pulls from the actual Aadhaar API
   const subtitleParts = [
     user.meesevaId && `${t('profile.f.meesevaId')} ${user.meesevaId}`,
@@ -135,11 +130,11 @@ export function ProfilePage() {
               }}
               className="inline-flex shrink-0 items-center gap-2 rounded-md border border-white/35 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/10 cursor-pointer"
             >
-              <LogOut className="h-4 w-4" /> {t('profile.logout')} sdvsd
+              <LogOut className="h-4 w-4" /> {t('profile.logout')} 
             </button>
           </div>
 
-          <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <div className={`mt-6 grid grid-cols-1 gap-6 ${hasCertHits ? 'lg:grid-cols-2' : ''}`}>
             <Section id="sec-identity" icon={<IdCard className="h-4.5 w-4.5" />} title={t('profile.section.identity')}>
               <Row label={t('profile.f.name')} value={user.name} tag={t('consent.tag.verified')} />
               <Row label={t('profile.f.dob')} value={dobLabel} tag={t('consent.tag.verified')} />
@@ -149,38 +144,40 @@ export function ProfilePage() {
               <Row label={t('profile.f.address')} value={user.address} tag={t('consent.tag.verified')} />
             </Section>
 
-            <Section
-              id="sec-certificates"
-              icon={<ScrollText className="h-4.5 w-4.5" />}
-              title={t('profile.section.certificates')}
-            >
-              {CERTIFICATES.map((c) => (
-                <Row key={c.label} label={t(c.label)} value={c.value} tag={t('consent.tag.onRecord')} />
-              ))}
-            </Section>
-
-            <Section id="sec-applications" icon={<Receipt className="h-4.5 w-4.5" />} title={t('profile.section.applications')}>
-              {APPLICATIONS.map((a) => (
-                <Row key={a.label} label={a.label} value={a.value} />
-              ))}
-            </Section>
+            {hasCertHits && (
+              <Section
+                id="sec-certificates"
+                icon={<ScrollText className="h-4.5 w-4.5" />}
+                title={t('profile.section.certificates')}
+              >
+                {certHits.map((hit) => (
+                  <CertificateRow
+                    key={`${hit.type}-${hit.record.Transaction_Id}`}
+                    label={hit.label}
+                    record={hit.record}
+                    onPreview={() => setPreviewHit(hit)}
+                  />
+                ))}
+              </Section>
+            )}
           </div>
 
-          {/* FSC, family members */}
-          <div className="mt-6">
-            <Section id="sec-family" icon={<Users className="h-4.5 w-4.5" />} title={t('profile.section.family')}>
-              {family.length === 0 ? (
-                <p className="px-5 py-8 text-center text-sm text-muted-foreground">{t('profile.empty.family')}</p>
-              ) : (
-                family.map((m) => <FamilyRow key={m.id} member={m} onRemove={() => removeFamilyMember(m.id)} />)
-              )}
-            </Section>
-          </div>
+          {/* FSC, family members — only rendered once the post-login fetch actually returns some */}
+          {familyMembers !== null && familyMembers.length > 0 && (
+            <div className="mt-6">
+              <Section id="sec-family" icon={<Users className="h-4.5 w-4.5" />} title={t('profile.section.family')}>
+                {familyMembers.map((m) => (
+                  <FamilyLookupCard key={m.sno} member={m} />
+                ))}
+              </Section>
+            </div>
+          )}
 
-
-
-
-          
+          <CertificatePreviewModal
+            record={previewHit?.record ?? null}
+            label={previewHit?.label ?? ''}
+            onClose={() => setPreviewHit(null)}
+          />
         </div>
       </DashboardShell>
     </div>

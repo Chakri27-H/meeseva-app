@@ -2,15 +2,12 @@ import { useEffect, useState } from 'react'
 import { SiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/site-footer'
 import { TextField } from '@/components/consent-modal/text-field'
-import { formatAadhaar } from '@/components/consent-modal/data'
+import { formatAadhaar, SELECT_CLASS } from '@/components/consent-modal/data'
 import { AadhaarApiError } from '@/lib/aadhaar-kyc/client'
 import { getAadhaarDetails } from '@/lib/aadhaar-kyc/detailsClient'
 import { maskAadhaar } from '@/lib/aadhaar-kyc/mapToCitizen'
 import { CERT_TYPES, certificateToPdfUrl, getCertStatus, type CertType } from '@/lib/aadhaar-kyc/certStatusClient'
 import type { AadhaarDetailsResponse, CertStatusResponse } from '@/lib/aadhaar-kyc/types'
-
-const SELECT_CLASS =
-  'w-full rounded-lg border-[1.5px] border-border px-4 py-3.5 text-[15px] text-ink outline-none transition-all focus:border-brand focus:shadow-[0_0_0_3px_var(--brand-soft)] disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground'
 
 export function ProfileCheckPage() {
   const [aadhaar, setAadhaar] = useState('')

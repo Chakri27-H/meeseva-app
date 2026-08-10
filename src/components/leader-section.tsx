@@ -29,9 +29,9 @@ export function LeaderSection() {
           </Reveal>
           <Reveal delay={0.12}>
             <p className="mt-5 text-[16.5px] leading-relaxed text-muted-foreground">
-              MeeSeva, “at your service”, reflects our commitment to simple, dignified access to government. By
-              organising every service around the moments of a citizen&apos;s life, we make the state easier to reach for
-              a new parent, a student, a farmer and a senior alike.
+              MeeSeva means “at your service.” It reflects our commitment to simple, dignified access to government.
+              We have organised every service around the moments of a citizen&apos;s life. That makes the state
+              easier to reach — for a new parent, a student, a farmer and a senior alike.
             </p>
           </Reveal>
           <Reveal delay={0.18}>

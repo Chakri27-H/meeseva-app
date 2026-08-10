@@ -6,6 +6,9 @@ import { useToast } from '@/lib/toast'
 import { AadhaarApiError, checkOtp, generateKey, generateOtp } from '@/lib/aadhaar-kyc/client'
 import { parseKycResponse } from '@/lib/aadhaar-kyc/decodeKycXml'
 import { mapKycToCitizen } from '@/lib/aadhaar-kyc/mapToCitizen'
+import { getAadhaarDetails } from '@/lib/aadhaar-kyc/detailsClient'
+import { CERT_TYPES, getCertStatus } from '@/lib/aadhaar-kyc/certStatusClient'
+import { useFocusTrap } from '@/lib/use-focus-trap'
 import { CONSENT_ITEMS, FETCH_KEYS } from './data'
 import { StepDots } from './step-dots'
 import { LoginStep } from './login-step'
@@ -24,7 +27,7 @@ export function ConsentModal({ open, service, onClose }: { open: boolean; servic
   /* --- login step --------------------------------------------------------
      Citizens authenticate with Aadhaar + OTP against the real MeeSeva Aadhaar
      OTP Authentication API, which is what lets MeeSeva pull their records. --- */
-  const { login } = useSession()
+  const { login, setFamilyMembers, setCertHits } = useSession()
   const [aadhaar, setAadhaar] = useState('')
   const [otpSent, setOtpSent] = useState(false)
   const [otp, setOtp] = useState('')
@@ -95,6 +98,31 @@ export function ConsentModal({ open, service, onClose }: { open: boolean; servic
     }
   }
 
+  /**
+   * Fires right after OTP success, using the same Aadhaar number that just
+   * verified — pulls Family + Certificates in the background while the
+   * citizen clicks through Consent → Fetch → Done, so /profile already has
+   * data by the time they get there. Never blocks the login flow: a failure
+   * here is a soft failure (toast only), since checkOtp/login already
+   * succeeded independently of this.
+   */
+  async function fetchLookupData(digits: string) {
+    const [detailsOutcome, certsOutcome] = await Promise.allSettled([
+      getAadhaarDetails(digits),
+      Promise.all(
+        CERT_TYPES.map(async (c) => {
+          const res = await getCertStatus(c.key, digits)
+          return res.Response.map((record) => ({ type: c.key, label: c.label, record }))
+        }),
+      ).then((groups) => groups.flat()),
+    ])
+    if (detailsOutcome.status === 'fulfilled') setFamilyMembers(detailsOutcome.value.familyMembers)
+    if (certsOutcome.status === 'fulfilled') setCertHits(certsOutcome.value)
+    if (detailsOutcome.status === 'rejected' && certsOutcome.status === 'rejected') {
+      toast.error(t('login.lookupFailed'))
+    }
+  }
+
   async function submitLogin() {
     if (aadhaarDigits.length !== 12) {
       setLoginError(t('login.aadhaar.err'))
@@ -112,6 +140,7 @@ export function ConsentModal({ open, service, onClose }: { open: boolean; servic
       const xml = atob(response.responseXML)
       const citizen = mapKycToCitizen(parseKycResponse(xml), 'aadhaar')
       login(citizen)
+      void fetchLookupData(aadhaarDigits)
       setStep(1)
     } catch (err) {
       reportApiError(err, 'login.otp.verifyFailed')
@@ -154,6 +183,8 @@ export function ConsentModal({ open, service, onClose }: { open: boolean; servic
       document.body.style.overflow = prevOverflow
     }
   }, [open])
+
+  useFocusTrap(cardRef, open)
 
   if (!open) return null
 

@@ -46,7 +46,7 @@ function App() {
         <Route path="/profile" element={<ProfilePage />} />
 
         {/* check profile api my side*/}
-        {/* <Route path="/profile/check" element={<ProfileCheckPage />} /> */}
+        <Route path="/profile/check" element={<ProfileCheckPage />} />
         <Route path="/centres" element={<CentresPage />} />
       </Routes>
     </>

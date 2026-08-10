@@ -40,7 +40,7 @@ export function HeroSection({
         <div className="absolute inset-0">
           {heroView === 'family' ? (
             <img
-              className="absolute inset-0 h-full w-full object-cover object-center"
+              className="absolute inset-0 h-full  w-full object-cover object-top"
               src="/images/Family Image.png"
               alt={t('hero.image.family')}
             />
