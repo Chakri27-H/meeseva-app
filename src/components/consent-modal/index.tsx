@@ -145,6 +145,16 @@ export function ConsentModal({ open, service, onClose }: { open: boolean; servic
     return () => window.removeEventListener('keydown', onKey)
   }, [open, onClose])
 
+  // freeze the page behind the modal so it can't be scrolled while open
+  useEffect(() => {
+    if (!open) return
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = prevOverflow
+    }
+  }, [open])
+
   if (!open) return null
 
   return (
@@ -158,7 +168,7 @@ export function ConsentModal({ open, service, onClose }: { open: boolean; servic
       <div
         ref={cardRef}
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[90vh] w-full max-w-[540px] cursor-auto overflow-auto rounded-2xl bg-card shadow-[0_40px_90px_rgba(0,0,0,0.45)]"
+        className="max-h-[90vh] w-full max-w-[540px] cursor-auto overflow-hidden rounded-2xl bg-card shadow-[0_40px_90px_rgba(0,0,0,0.45)]"
         style={{ animation: 'meeseva-fade-up 0.32s cubic-bezier(0.22,1,0.36,1)' }}
       >
         <div className="sticky top-0 z-10 flex items-center justify-between bg-navy px-7 py-5 text-white">

@@ -31,7 +31,6 @@ export function HeroSection({
     [String(CATALOGUE.length), t('hero.stat.stages')],
     [`${STATS.avail}`, t('hero.stat.online')],
     ['24×7', t('hero.stat.access')],
-    ['02', t('hero.stat.lang')],
   ]
 
   return (
@@ -124,7 +123,7 @@ export function HeroSection({
         {/* bottom stats row */}
         <div className="relative z-10 mx-auto w-full max-w-[1440px] px-5 pb-10 sm:px-8">
           <Reveal>
-            <dl className="grid grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-3 lg:grid-cols-5">
+            <dl className="grid grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-4">
               {heroStats.map(([value, label]) => (
                 <div key={label} className="border-t border-white/30 pt-4">
                   <dd className="text-[26px] font-bold leading-none tracking-tight sm:text-[28px]">{value}</dd>

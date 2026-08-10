@@ -38,8 +38,8 @@ export const CERT_TYPES: { key: CertType; label: string; method: string; samples
   { key: 'agriIncome', label: 'Agriculture Income', method: 'GetAgriIncomeStatusDetailsbyAadhaar', samples: ['215986650770', '240967275511', '567325957414'] },
   { key: 'residence', label: 'Residence', method: 'GetResidenceStatusDetailsbyAadhaar', samples: ['240967275511'] },
   { key: 'ews', label: 'EWS', method: 'GetEWSStatusDetailsbyAadhaar', samples: ['240967275511'] },
-  { key: 'ebc', label: 'EBC', method: 'GetEBCStatusDetailsbyAadhaar', samples: ['952826069486', '745262225259', '509900175386'] },
-  { key: 'obc', label: 'OBC', method: 'GetOBCStatusDetailsbyAadhaar', samples: ['278857866557', '524676896111', '280992847477'] },
+  // { key: 'ebc', label: 'EBC', method: 'GetEBCStatusDetailsbyAadhaar', samples: ['952826069486', '745262225259', '509900175386'] },
+  // { key: 'obc', label: 'OBC', method: 'GetOBCStatusDetailsbyAadhaar', samples: ['278857866557', '524676896111', '280992847477'] },
   { key: 'caste', label: 'Caste', method: 'GetCasteStatusDetailsbyAadhaar', samples: ['595240810797', '578347027010', '817501292920'] },
 ]
 

@@ -135,7 +135,7 @@ export function ProfilePage() {
               }}
               className="inline-flex shrink-0 items-center gap-2 rounded-md border border-white/35 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/10 cursor-pointer"
             >
-              <LogOut className="h-4 w-4" /> {t('profile.logout')}
+              <LogOut className="h-4 w-4" /> {t('profile.logout')} sdvsd
             </button>
           </div>
 
@@ -176,6 +176,11 @@ export function ProfilePage() {
               )}
             </Section>
           </div>
+
+
+
+
+          
         </div>
       </DashboardShell>
     </div>

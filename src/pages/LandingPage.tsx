@@ -3,7 +3,7 @@ import { CATALOGUE } from '@/lib/catalogue'
 import { SiteHeader } from '@/components/site-header'
 import { HeroSection } from '@/components/hero-section'
 import { CatalogueSection } from '@/components/catalogue-section'
-import { Stats } from '@/components/ui/statistics-card'
+// import { Stats } from '@/components/ui/statistics-card'
 import { LeaderSection } from '@/components/leader-section'
 import { SiteFooter } from '@/components/site-footer'
 import { CategoryDetail } from '@/components/category-detail'
@@ -77,7 +77,7 @@ export function LandingPage() {
             onOpenCategory={openCategory}
             onOpenConsent={(svc) => setConsent({ open: true, service: svc })}
           />
-          <Stats />
+          {/* <Stats /> */}
           <LeaderSection />
           <ScrollDownButton targetId="allcats" />
         </main>

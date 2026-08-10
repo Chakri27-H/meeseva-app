@@ -77,7 +77,8 @@ const UI: Record<Lang, Dict> = {
     'cat.searchPlaceholder': 'Search {n} services…',
     'cat.resultsFor': '{n} results for “{q}”',
     'cat.resultFor': '{n} result for “{q}”',
-    'cat.noMatch': 'No services matched. Try “certificate”, “pension”, “licence”…',
+    'cat.noMatch.title': 'No matching services',
+    'cat.noMatch': 'Try a different word, like “certificate”, “pension” or “licence”.',
     'cat.servicesCount': '{n} services',
     'cat.live': '{n} live',
     'cat.proposed': '{n} coming soon',
@@ -123,7 +124,7 @@ const UI: Record<Lang, Dict> = {
 
     'consent.title': 'Pull My Data',
     'consent.close': 'Close',
-    'consent.login.h': 'Log in to MeeSeva',
+    'consent.login.h': 'Log in ',
     'consent.login.p': 'Verify your identity to securely pull your existing records.',
     'consent.login.btn': 'Verify & Continue →',
 
@@ -306,7 +307,8 @@ const UI: Record<Lang, Dict> = {
     'cat.searchPlaceholder': '{n} సేవలను వెతకండి…',
     'cat.resultsFor': '“{q}” కోసం {n} ఫలితాలు',
     'cat.resultFor': '“{q}” కోసం {n} ఫలితం',
-    'cat.noMatch': 'ఏ సేవలూ సరిపోలలేదు. “ధృవీకరణ పత్రం”, “పింఛను”, “లైసెన్స్”… ప్రయత్నించండి.',
+    'cat.noMatch.title': 'సరిపోలే సేవలు లేవు',
+    'cat.noMatch': '“ధృవీకరణ పత్రం”, “పింఛను” లేదా “లైసెన్స్” వంటి వేరే పదాన్ని ప్రయత్నించండి.',
     'cat.servicesCount': '{n} సేవలు',
     'cat.live': '{n} ప్రత్యక్షం',
     'cat.proposed': '{n} త్వరలో',

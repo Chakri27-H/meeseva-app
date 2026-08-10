@@ -37,7 +37,7 @@ export function LoginStep({
 
   return (
     <div>
-      <h3 className="mb-1 text-xl font-bold text-navy">{t('consent.login.h')}</h3>
+      <h3 className="mb-1 text-xl font-bold text-navy">{t('consent.login.h') } </h3>
       <p className="mb-4 text-sm text-muted-foreground">{t('consent.login.p')}</p>
 
       {/* Aadhaar + OTP is the only path: it is what unlocks the record pull */}

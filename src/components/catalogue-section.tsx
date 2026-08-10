@@ -1,5 +1,5 @@
 import { useMemo, forwardRef } from 'react'
-import { Search } from 'lucide-react'
+import { Search, SearchX } from 'lucide-react'
 import { CATALOGUE, STATS, bandCount, isLive, type Category, type Service } from '@/lib/catalogue'
 import { CATEGORY_ICON, CHIP_CLASS } from '@/lib/category-meta'
 import { useLang, catName, catTag, tDept, tService } from '@/lib/i18n'
@@ -68,7 +68,13 @@ export const CatalogueSection = forwardRef<
               {t(hits.length === 1 ? 'cat.resultFor' : 'cat.resultsFor', { n: hits.length, q: query })}
             </h3>
             {hits.length === 0 ? (
-              <p className="text-muted-foreground">{t('cat.noMatch')}</p>
+              <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border bg-card px-6 py-16 text-center">
+                <span className="grid h-14 w-14 place-items-center rounded-full bg-brand-soft text-brand">
+                  <SearchX className="h-7 w-7" strokeWidth={1.6} />
+                </span>
+                <h4 className="text-[17px] font-bold text-navy">{t('cat.noMatch.title')}</h4>
+                <p className="max-w-sm text-[13.5px] leading-relaxed text-muted-foreground">{t('cat.noMatch')}</p>
+              </div>
             ) : (
               <div className="flex flex-col gap-3">
                 {hits.slice(0, 40).map(({ c, i }, idx) => {
