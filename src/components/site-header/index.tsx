@@ -4,16 +4,15 @@ import { Menu, X, CircleUserRound } from 'lucide-react'
 import { MeeSevaLogo } from '../meeseva-logo'
 import { useLang } from '@/lib/i18n'
 import { useSession } from '@/lib/session'
+import { useConsentModal } from '@/lib/consent-modal'
 import { cn } from '@/lib/utils'
 import { DesktopNav } from './desktop-nav'
 import { MobileMenu } from './mobile-menu'
 
 export function SiteHeader({
-  onOpenConsent,
   onGoHome,
   overlay = false,
 }: {
-  onOpenConsent?: () => void
   /**
    * Landing page only. The home links route to "/", but the landing page also
    * holds the open-category state, which a same-path navigation would not
@@ -27,6 +26,7 @@ export function SiteHeader({
   const [scrolled, setScrolled] = useState(false)
   const { t, lang } = useLang()
   const { user } = useSession()
+  const { openConsent } = useConsentModal()
   const { pathname, hash } = useLocation()
 
   function goHome() {
@@ -78,7 +78,7 @@ export function SiteHeader({
           ) : (
             <button
               type="button"
-              onClick={onOpenConsent}
+              onClick={() => openConsent()}
               className="hidden cursor-pointer items-center gap-2 whitespace-nowrap rounded-md bg-orange px-5 py-2.5 text-sm font-semibold text-orange-foreground transition-all hover:bg-[#d85f22] hover:shadow-[0_10px_24px_rgba(234,106,42,0.28)] md:inline-flex"
             >
               <CircleUserRound className="h-4.5 w-4.5" strokeWidth={2} /> {t('cta.login')}
@@ -103,7 +103,6 @@ export function SiteHeader({
           lang={lang}
           user={user}
           goHome={goHome}
-          onOpenConsent={onOpenConsent}
           onClose={() => setOpen(false)}
         />
       )}

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useMutation } from '@tanstack/react-query'
 import { SiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/site-footer'
 import { TextField } from '@/components/consent-modal/text-field'
@@ -7,22 +8,32 @@ import { AadhaarApiError } from '@/lib/aadhaar-kyc/client'
 import { getAadhaarDetails } from '@/lib/aadhaar-kyc/detailsClient'
 import { maskAadhaar } from '@/lib/aadhaar-kyc/mapToCitizen'
 import { CERT_TYPES, certificateToPdfUrl, getCertStatus, type CertType } from '@/lib/aadhaar-kyc/certStatusClient'
-import type { AadhaarDetailsResponse, CertStatusResponse } from '@/lib/aadhaar-kyc/types'
+
+function apiErrorMessage(err: unknown): string {
+  return err instanceof AadhaarApiError ? err.message : 'Something went wrong. Please try again.'
+}
 
 export function ProfileCheckPage() {
   const [aadhaar, setAadhaar] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
-  const [result, setResult] = useState<AadhaarDetailsResponse | null>(null)
+  const [validationError, setValidationError] = useState('')
+  const checkMutation = useMutation({ mutationFn: (digits: string) => getAadhaarDetails(digits) })
 
   const [certType, setCertType] = useState<CertType>('income')
   const [certAadhaar, setCertAadhaar] = useState(CERT_TYPES[0].samples[0])
-  const [certLoading, setCertLoading] = useState(false)
-  const [certError, setCertError] = useState('')
-  const [certResult, setCertResult] = useState<CertStatusResponse | null>(null)
+  const certMutation = useMutation({
+    mutationFn: ({ type, num }: { type: CertType; num: string }) => getCertStatus(type, num),
+  })
 
   const aadhaarDigits = aadhaar.replace(/\D/g, '')
   const activeCertType = CERT_TYPES.find((c) => c.key === certType)!
+
+  const result = checkMutation.data ?? null
+  const error = validationError || (checkMutation.error ? apiErrorMessage(checkMutation.error) : '')
+  const loading = checkMutation.isPending
+
+  const certResult = certMutation.data ?? null
+  const certError = certMutation.error ? apiErrorMessage(certMutation.error) : ''
+  const certLoading = certMutation.isPending
 
   useEffect(() => {
     const prev = document.title
@@ -32,43 +43,25 @@ export function ProfileCheckPage() {
     }
   }, [])
 
-  async function handleCheck() {
+  function handleCheck() {
     if (aadhaarDigits.length !== 12) {
-      setError('Enter a valid 12-digit Aadhaar number.')
+      setValidationError('Enter a valid 12-digit Aadhaar number.')
       return
     }
-    setLoading(true)
-    setError('')
-    setResult(null)
-    try {
-      const data = await getAadhaarDetails(aadhaarDigits)
-      setResult(data)
-    } catch (err) {
-      setError(err instanceof AadhaarApiError ? err.message : 'Something went wrong. Please try again.')
-    } finally {
-      setLoading(false)
-    }
+    setValidationError('')
+    checkMutation.reset()
+    checkMutation.mutate(aadhaarDigits)
   }
 
   function handleCertTypeChange(type: CertType) {
     setCertType(type)
     setCertAadhaar(CERT_TYPES.find((c) => c.key === type)!.samples[0])
-    setCertResult(null)
-    setCertError('')
+    certMutation.reset()
   }
 
-  async function handleCertCheck() {
-    setCertLoading(true)
-    setCertError('')
-    setCertResult(null)
-    try {
-      const data = await getCertStatus(certType, certAadhaar)
-      setCertResult(data)
-    } catch (err) {
-      setCertError(err instanceof AadhaarApiError ? err.message : 'Something went wrong. Please try again.')
-    } finally {
-      setCertLoading(false)
-    }
+  function handleCertCheck() {
+    certMutation.reset()
+    certMutation.mutate({ type: certType, num: certAadhaar })
   }
 
   return (

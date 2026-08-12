@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { CATALOGUE } from '@/lib/catalogue'
+import { useConsentModal } from '@/lib/consent-modal'
 import { SiteHeader } from '@/components/site-header'
 import { HeroSection } from '@/components/hero-section'
 import { CatalogueSection } from '@/components/catalogue-section'
@@ -7,12 +8,11 @@ import { CatalogueSection } from '@/components/catalogue-section'
 import { LeaderSection } from '@/components/leader-section'
 import { SiteFooter } from '@/components/site-footer'
 import { CategoryDetail } from '@/components/category-detail'
-import { ConsentModal } from '@/components/consent-modal'
 import { ScrollDownButton } from '@/components/scroll-down-button'
 
 export function LandingPage() {
   const [activeCategory, setActiveCategory] = useState<string | null>(null)
-  const [consent, setConsent] = useState<{ open: boolean; service: string }>({ open: false, service: '' })
+  const { openConsent } = useConsentModal()
   const [search, setSearch] = useState('')
   const searchRef = useRef<HTMLInputElement>(null)
 
@@ -49,7 +49,6 @@ export function LandingPage() {
     <div id="top">
       <SiteHeader
         overlay={!category}
-        onOpenConsent={() => setConsent({ open: true, service: '' })}
         onGoHome={goHome}
       />
 
@@ -58,7 +57,7 @@ export function LandingPage() {
           <CategoryDetail
             category={category}
             onGoHome={goHome}
-            onOpenConsent={(svc) => setConsent({ open: true, service: svc })}
+            onOpenConsent={openConsent}
           />
         </main>
       ) : (
@@ -75,7 +74,7 @@ export function LandingPage() {
             query={search}
             onQueryChange={setSearch}
             onOpenCategory={openCategory}
-            onOpenConsent={(svc) => setConsent({ open: true, service: svc })}
+            onOpenConsent={openConsent}
           />
           {/* <Stats /> */}
           <LeaderSection />
@@ -84,12 +83,6 @@ export function LandingPage() {
       )}
 
       <SiteFooter onGoHome={goHome} />
-
-      <ConsentModal
-        open={consent.open}
-        service={consent.service}
-        onClose={() => setConsent({ open: false, service: '' })}
-      />
     </div>
   )
 }

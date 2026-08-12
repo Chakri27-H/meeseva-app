@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { CertType } from '@/lib/aadhaar-kyc/certStatusClient'
 import type { AadhaarFamilyMember, CertStatusRecord } from '@/lib/aadhaar-kyc/types'
 
@@ -9,6 +9,12 @@ import type { AadhaarFamilyMember, CertStatusRecord } from '@/lib/aadhaar-kyc/ty
  * Same for `familyMembers`/`certHits`: the actual getAadhaarDetails/getCertStatus
  * calls live in consent-modal/index.tsx (fired right after OTP success), this
  * module just holds whatever they resolve with.
+ *
+ * Mirrored to sessionStorage (never localStorage) so a page refresh doesn't
+ * force a citizen to redo the whole OTP flow — sessionStorage is per-tab and
+ * disappears when the tab/window closes, which is the deliberate boundary
+ * here. logout() removes the stored copy explicitly, not just the in-memory
+ * state, so nothing outlives an explicit sign-out either.
  */
 
 export type LoginMethod = 'aadhaar' | 'password'
@@ -48,19 +54,52 @@ type SessionContextValue = {
 
 const SessionContext = createContext<SessionContextValue | null>(null)
 
+const SESSION_KEY = 'meeseva-session'
+
+type StoredSession = {
+  user: Citizen | null
+  familyMembers: AadhaarFamilyMember[] | null
+  certHits: CertHit[] | null
+}
+
+function readStoredSession(): StoredSession {
+  const empty: StoredSession = { user: null, familyMembers: null, certHits: null }
+  try {
+    const raw = sessionStorage.getItem(SESSION_KEY)
+    return raw ? { ...empty, ...(JSON.parse(raw) as StoredSession) } : empty
+  } catch {
+    return empty
+  }
+}
+
+function writeStoredSession(session: StoredSession) {
+  try {
+    if (session.user) sessionStorage.setItem(SESSION_KEY, JSON.stringify(session))
+    else sessionStorage.removeItem(SESSION_KEY)
+  } catch {
+    /* ignore */
+  }
+}
+
 export function SessionProvider({ children }: { children: ReactNode }) {
-  // The citizen record carries real PII once login goes through the actual Aadhaar
-  // API (name, DOB, address, photo) — kept in memory only, never localStorage, to
-  // avoid leaving that data readable by anything that can run script on the page.
-  const [user, setUser] = useState<Citizen | null>(null)
-  const [familyMembers, setFamilyMembers] = useState<AadhaarFamilyMember[] | null>(null)
-  const [certHits, setCertHits] = useState<CertHit[] | null>(null)
+  const [user, setUser] = useState<Citizen | null>(() => readStoredSession().user)
+  const [familyMembers, setFamilyMembers] = useState<AadhaarFamilyMember[] | null>(
+    () => readStoredSession().familyMembers,
+  )
+  const [certHits, setCertHits] = useState<CertHit[] | null>(() => readStoredSession().certHits)
+
+  useEffect(() => {
+    writeStoredSession({ user, familyMembers, certHits })
+  }, [user, familyMembers, certHits])
 
   const login = (citizen: Citizen) => setUser(citizen)
   const logout = () => {
     setUser(null)
     setFamilyMembers(null)
     setCertHits(null)
+    // don't wait for the effect above — a signed-out citizen's data must be
+    // gone from storage immediately, not on the next render
+    sessionStorage.removeItem(SESSION_KEY)
   }
 
   return (

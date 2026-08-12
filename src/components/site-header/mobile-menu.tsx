@@ -5,6 +5,7 @@ import { CATALOGUE } from '@/lib/catalogue'
 import { CATEGORY_ICON } from '@/lib/category-meta'
 import { catName, type Lang } from '@/lib/i18n'
 import type { Citizen } from '@/lib/session'
+import { useConsentModal } from '@/lib/consent-modal'
 import { cn } from '@/lib/utils'
 import { NAV, isNavActive } from './nav-data'
 
@@ -15,7 +16,6 @@ export function MobileMenu({
   lang,
   user,
   goHome,
-  onOpenConsent,
   onClose,
 }: {
   pathname: string
@@ -24,10 +24,10 @@ export function MobileMenu({
   lang: Lang
   user: Citizen | null
   goHome: () => void
-  onOpenConsent?: () => void
   onClose: () => void
 }) {
   const [servicesOpen, setServicesOpen] = useState(false)
+  const { openConsent } = useConsentModal()
 
   return (
     <div className="border-t border-border bg-background xl:hidden">
@@ -104,7 +104,7 @@ export function MobileMenu({
             type="button"
             onClick={() => {
               onClose()
-              onOpenConsent?.()
+              openConsent()
             }}
             className="mt-3 flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-md bg-orange px-5 py-2.5 text-sm font-semibold text-orange-foreground"
           >

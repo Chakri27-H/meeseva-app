@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useMutation } from '@tanstack/react-query'
 import { X } from 'lucide-react'
 import { useLang } from '@/lib/i18n'
 import { useSession } from '@/lib/session'
@@ -32,8 +33,6 @@ export function ConsentModal({ open, service, onClose }: { open: boolean; servic
   const [otpSent, setOtpSent] = useState(false)
   const [otp, setOtp] = useState('')
   const [loginError, setLoginError] = useState('')
-  const [sendingOtp, setSendingOtp] = useState(false)
-  const [verifyingOtp, setVerifyingOtp] = useState(false)
   // the key (step 1) and txn (step 2) the API hands back, needed for the final
   // checkotp call — not rendered, so refs rather than state
   const apiKeyRef = useRef('')
@@ -41,6 +40,82 @@ export function ConsentModal({ open, service, onClose }: { open: boolean; servic
 
   /** digits only, max 12, displayed in 4-4-4 groups */
   const aadhaarDigits = aadhaar.replace(/\D/g, '')
+
+  /** Distinguishes a transient failure (toast, worth retrying) from a terminal one (inline only). */
+  function reportApiError(err: unknown, terminalMessageKey: 'login.aadhaar.sendFailed' | 'login.otp.verifyFailed') {
+    if (err instanceof AadhaarApiError && err.retryable) {
+      setLoginError(t('login.network.err'))
+      toast.error(t('login.network.err'))
+      return
+    }
+    setLoginError(t(terminalMessageKey))
+  }
+
+  /**
+   * Fires right after OTP success, using the same Aadhaar number that just
+   * verified — pulls Family + Certificates in the background while the
+   * citizen clicks through Consent → Fetch → Done, so /profile already has
+   * data by the time they get there. Never blocks the login flow: a failure
+   * here is a soft failure (toast only), since checkOtp/login already
+   * succeeded independently of this.
+   */
+  const fetchLookupMutation = useMutation({
+    mutationFn: async (digits: string) => {
+      // each piece fails independently — one bad certificate type (or the
+      // details call) must never wipe out results that did come back
+      const [details, certResults] = await Promise.all([
+        getAadhaarDetails(digits).catch(() => null),
+        Promise.allSettled(
+          CERT_TYPES.map(async (c) => {
+            const res = await getCertStatus(c.key, digits)
+            return res.Response.map((record) => ({ type: c.key, label: c.label, record }))
+          }),
+        ),
+      ])
+      const certHits = certResults.flatMap((r) => (r.status === 'fulfilled' ? r.value : []))
+      const anyCertSucceeded = certResults.some((r) => r.status === 'fulfilled')
+      if (!details && !anyCertSucceeded) {
+        throw new Error('Both the family and certificate lookups failed')
+      }
+      return {
+        familyMembers: details ? details.familyMembers : null,
+        certHits: anyCertSucceeded ? certHits : null,
+      }
+    },
+    onSuccess: (result) => {
+      if (result.familyMembers) setFamilyMembers(result.familyMembers)
+      if (result.certHits) setCertHits(result.certHits)
+    },
+    onError: () => toast.error(t('login.lookupFailed')),
+  })
+
+  const sendOtpMutation = useMutation({
+    mutationFn: async (digits: string) => {
+      const key = await generateKey(digits)
+      const otpResponse = await generateOtp(digits, key)
+      return { key, txn: otpResponse.txn }
+    },
+    onSuccess: ({ key, txn }) => {
+      apiKeyRef.current = key
+      txnRef.current = txn
+      setOtpSent(true)
+    },
+    onError: (err) => reportApiError(err, 'login.aadhaar.sendFailed'),
+  })
+
+  const checkOtpMutation = useMutation({
+    mutationFn: async ({ digits, otpValue }: { digits: string; otpValue: string }) => {
+      const response = await checkOtp(digits, apiKeyRef.current, txnRef.current, otpValue)
+      const xml = atob(response.responseXML)
+      return mapKycToCitizen(parseKycResponse(xml), 'aadhaar')
+    },
+    onSuccess: (citizen, { digits }) => {
+      login(citizen)
+      fetchLookupMutation.mutate(digits)
+      setStep(1)
+    },
+    onError: (err) => reportApiError(err, 'login.otp.verifyFailed'),
+  })
 
   // reset on open: adjust state during render rather than reacting to it after
   // the fact in an effect (see https://react.dev/learn/you-might-not-need-an-effect)
@@ -55,8 +130,8 @@ export function ConsentModal({ open, service, onClose }: { open: boolean; servic
       setOtpSent(false)
       setOtp('')
       setLoginError('')
-      setSendingOtp(false)
-      setVerifyingOtp(false)
+      sendOtpMutation.reset()
+      checkOtpMutation.reset()
     }
   }
 
@@ -68,62 +143,16 @@ export function ConsentModal({ open, service, onClose }: { open: boolean; servic
     }
   }, [open])
 
-  /** Distinguishes a transient failure (toast, worth retrying) from a terminal one (inline only). */
-  function reportApiError(err: unknown, terminalMessageKey: 'login.aadhaar.sendFailed' | 'login.otp.verifyFailed') {
-    if (err instanceof AadhaarApiError && err.retryable) {
-      setLoginError(t('login.network.err'))
-      toast.error(t('login.network.err'))
-      return
-    }
-    setLoginError(t(terminalMessageKey))
-  }
-
-  async function sendOtp() {
+  function sendOtp() {
     if (aadhaarDigits.length !== 12) {
       setLoginError(t('login.aadhaar.err'))
       return
     }
     setLoginError('')
-    setSendingOtp(true)
-    try {
-      const key = await generateKey(aadhaarDigits)
-      const otpResponse = await generateOtp(aadhaarDigits, key)
-      apiKeyRef.current = key
-      txnRef.current = otpResponse.txn
-      setOtpSent(true)
-    } catch (err) {
-      reportApiError(err, 'login.aadhaar.sendFailed')
-    } finally {
-      setSendingOtp(false)
-    }
+    sendOtpMutation.mutate(aadhaarDigits)
   }
 
-  /**
-   * Fires right after OTP success, using the same Aadhaar number that just
-   * verified — pulls Family + Certificates in the background while the
-   * citizen clicks through Consent → Fetch → Done, so /profile already has
-   * data by the time they get there. Never blocks the login flow: a failure
-   * here is a soft failure (toast only), since checkOtp/login already
-   * succeeded independently of this.
-   */
-  async function fetchLookupData(digits: string) {
-    const [detailsOutcome, certsOutcome] = await Promise.allSettled([
-      getAadhaarDetails(digits),
-      Promise.all(
-        CERT_TYPES.map(async (c) => {
-          const res = await getCertStatus(c.key, digits)
-          return res.Response.map((record) => ({ type: c.key, label: c.label, record }))
-        }),
-      ).then((groups) => groups.flat()),
-    ])
-    if (detailsOutcome.status === 'fulfilled') setFamilyMembers(detailsOutcome.value.familyMembers)
-    if (certsOutcome.status === 'fulfilled') setCertHits(certsOutcome.value)
-    if (detailsOutcome.status === 'rejected' && certsOutcome.status === 'rejected') {
-      toast.error(t('login.lookupFailed'))
-    }
-  }
-
-  async function submitLogin() {
+  function submitLogin() {
     if (aadhaarDigits.length !== 12) {
       setLoginError(t('login.aadhaar.err'))
       return
@@ -132,21 +161,8 @@ export function ConsentModal({ open, service, onClose }: { open: boolean; servic
       setLoginError(t('login.otp.err'))
       return
     }
-
     setLoginError('')
-    setVerifyingOtp(true)
-    try {
-      const response = await checkOtp(aadhaarDigits, apiKeyRef.current, txnRef.current, otp)
-      const xml = atob(response.responseXML)
-      const citizen = mapKycToCitizen(parseKycResponse(xml), 'aadhaar')
-      login(citizen)
-      void fetchLookupData(aadhaarDigits)
-      setStep(1)
-    } catch (err) {
-      reportApiError(err, 'login.otp.verifyFailed')
-    } finally {
-      setVerifyingOtp(false)
-    }
+    checkOtpMutation.mutate({ digits: aadhaarDigits, otpValue: otp })
   }
 
   // fetch animation on step 2 (fetched is reset to 0 where step is set to 2)
@@ -225,8 +241,8 @@ export function ConsentModal({ open, service, onClose }: { open: boolean; servic
               otp={otp}
               setOtp={setOtp}
               loginError={loginError}
-              sending={sendingOtp}
-              verifying={verifyingOtp}
+              sending={sendOtpMutation.isPending}
+              verifying={checkOtpMutation.isPending}
               onChangeNumber={() => {
                 setOtpSent(false)
                 setOtp('')
